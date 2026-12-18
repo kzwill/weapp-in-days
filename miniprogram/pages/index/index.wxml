@@ -1,0 +1,41 @@
+<view class="app {{layout.compact?'compact':''}} {{layout.snug?'snug':''}}" style="padding-top:{{layout.status+layout.bar+4}}px;padding-bottom:{{(root?92:28)+layout.bottom}}px">
+  <view class="nav" style="padding-top:{{layout.status}}px">
+    <view class="nav-inner row" style="height:{{layout.bar}}px;padding-right:{{layout.right}}px">
+      <view wx:if="{{!root}}" class="back center" bindtap="back" aria-label="返回"><image class="lg" src="/assets/i/back.svg"/></view>
+      <image wx:if="{{route==='home'}}" class="logo" src="/assets/i/logo.svg"/>
+      <text class="nav-title ellipsis">{{title}}</text>
+      <text wx:if="{{route==='home'}}" class="nav-date">{{dateLabel}}</text>
+      <view wx:if="{{route==='gifts'}}" class="lock row"><image class="xs" src="/assets/i/lock.svg"/>仅自己</view>
+    </view>
+  </view>
+  <view wx:if="{{locked}}" class="box pad">
+    <view class="strong">微信账号已变化</view>
+    <view class="body-note">已暂停读写和同步，原记录仍保存在本机。请切回原微信账号后重试。</view>
+    <button class="primary submit" bindtap="refresh" disabled="{{busy}}">重新核对账号</button>
+  </view>
+  <view wx:elif="{{fatal}}" class="box pad">
+    {{fatal}}
+    <button class="primary submit" bindtap="recover" disabled="{{busy}}">选择备份恢复</button>
+  </view>
+  <block wx:else>
+    <view wx:if="{{syncError || (pending && paired && !cloud)}}" class="alert row between" bindtap="refresh">
+      <text class="grow">{{syncError || '云端暂不可用，修改已保留在本机'}}</text><text wx:if="{{cloud}}">重试</text>
+    </view>
+    <block wx:if="{{route==='home'}}"><include src="./home.wxml"/></block>
+    <include src="./kitchen.wxml"/>
+    <include src="./fridge.wxml"/>
+    <include src="./cooking.wxml"/>
+    <include src="./gifts.wxml"/>
+    <include src="./calendar.wxml"/>
+    <include src="./us.wxml"/>
+    <include src="./tools.wxml"/>
+    <view wx:if="{{root}}" class="tabs" style="padding-bottom:{{layout.bottom}}px">
+      <view class="row tab-inner">
+        <view wx:for="{{tabs}}" wx:key="id" data-route="{{item.id}}" bindtap="tab" class="tab {{route===item.id?'active':''}}" hover-class="pressed">
+          <image class="tab-icon" src="/assets/i/{{item.icon}}{{route===item.id?'on':''}}.svg"/>
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

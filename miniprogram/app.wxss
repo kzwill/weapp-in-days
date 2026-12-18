@@ -1,0 +1,76 @@
+page{background:#fcf9f4;color:#382b21;font-family:"PingFang SC","MiSans","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.48}
+view,button,input,textarea,image,text,picker{box-sizing:border-box}
+button{margin:0;border:0;padding:0 16px;display:flex;justify-content:center;align-items:center;min-height:46px;line-height:1.4;font-weight:600;font-size:15px;border-radius:15px;background:none;color:inherit}
+button::after{border:none}
+.app button:not([size=mini]){width:auto;margin-left:0;margin-right:0}
+.app button.submit:not([size=mini]),.app button.danger:not([size=mini]){width:100%}
+button[disabled]{opacity:.55}
+button:active,.pressed{opacity:.78;transform:scale(.985)}
+input,textarea{font-size:16px;color:#382b21;width:100%;min-width:0;line-height:1.55}
+input{height:32px}
+image{display:block;flex:none}
+.row,.center{display:flex;align-items:center}
+.center{justify-content:center}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere;word-break:break-all}
+.gap{gap:10px}
+.ellipsis{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.right{text-align:right}
+.strong,.food-title{font-weight:650}
+.small,.muted,.hint,.food-info{color:#85786a;font-weight:400}
+.small{font-size:12px;line-height:1.6}
+.muted{font-size:13px;line-height:1.65}
+.hint{font-size:13px;margin-top:11px;margin-bottom:8px;line-height:1.7}
+.accent,.link{color:#c54f2a}
+.income{color:#407654}
+.limit{max-width:34%}
+.xs{width:14px;height:14px}
+.sm{width:16px;height:16px}
+.small-icon{width:18px;height:18px}
+.icon{width:21px;height:21px}
+.lg{width:25px;height:25px}
+.medium{width:33px;height:33px}
+.big-art{width:66px;height:66px;margin:0 auto 12px}
+.box{background:#fff;border-radius:20px;border:1px solid #f1eae1;box-shadow:0 3px 10px rgba(104,80,41,.025)}
+.pad{padding:18px}
+.inset{padding:0 15px}
+.link{display:flex;align-items:center;gap:4px;font-size:14px;min-height:44px;font-weight:500}
+.hit{width:44px;height:44px;flex:none}
+.line{min-height:57px;gap:11px;padding:9px 0;word-break:break-all}
+.line+.line{border-top:1px solid #f3eee8}
+.line>.hit:last-child{margin-right:-10px}
+.primary{color:white;background:#eb633c;box-shadow:0 3px 8px rgba(210,74,31,.1)}
+.soft{color:#be4927;background:#ffeadc}
+.submit{margin-top:17px}
+.danger{color:#c34734;margin:18px auto 0;font-size:14px;font-weight:500}
+.label{margin:16px 0 8px;font-size:14px;font-weight:600}
+.picker,.field,.area,.search{width:100%;background:#fff;border:1px solid #ebe3d9;border-radius:14px;padding:0 14px;margin-bottom:11px;height:49px}
+.picker{font-size:14px;gap:4px}
+.area{height:128px;padding:13px}
+.area.short{height:93px}
+.search{gap:7px;margin:0}
+.search-row{margin:10px 0 14px}
+.no-margin{margin:0}
+.small-btn{font-size:14px;gap:3px;padding:0 15px;border-radius:14px}
+.options{gap:7px;flex-wrap:wrap;margin:14px 0}
+.pill{display:flex;align-items:center;justify-content:center;min-height:41px;background:#fff;color:#68574c;border:1px solid #eee4d8;font-size:14px;border-radius:14px;padding:6px 11px}
+.pill.selected{background:#ffeadc;color:#bc4420;border-color:#ffc7ad;font-weight:600}
+.toggle{margin:12px 0 17px;padding:4px;border-radius:16px;background:#efe9e0;gap:3px}
+.toggle .grow{font-size:15px;text-align:center;line-height:42px;color:#76685e}
+.toggle .picked{font-weight:600;background:white;border-radius:12px;color:#bf4623;box-shadow:0 2px 6px #e8ded3}
+.section{min-height:46px;display:flex;align-items:center;margin:15px 0 6px}
+.section-title{font-size:19px;font-weight:700;letter-spacing:.2px}
+.heading{font-size:23px;line-height:1.4;font-weight:700;word-break:break-all;margin-bottom:6px}
+.empty{text-align:center;padding:32px 0;color:#807567}
+.empty .strong{color:#493c30;font-size:17px;margin-bottom:4px}
+.alert{font-size:13px;background:#ffebd9;padding:13px;border-radius:14px;color:#9f451a;line-height:1.55;margin:12px 0;gap:10px}
+.body-note{font-size:14px;color:#716353;line-height:1.75;white-space:pre-wrap;word-break:break-all;margin-top:9px}
+.compact .options{gap:5px}
+.compact .pill{font-size:13px;padding:6px 8px}
+.options .pill.grow{padding-left:3px;padding-right:3px;white-space:nowrap}
+.compact .pad{padding:14px}
+.compact .inset{padding-left:12px;padding-right:12px}
+.compact .gap{gap:8px}
+.compact .line{gap:8px}
+.compact button{font-size:14px;padding:0 11px}
+.compact .label{font-size:14px}

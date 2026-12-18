@@ -1,0 +1,113 @@
+<block wx:if="{{route==='tool' && ruler}}">
+  <view class="ruler-work row" style="top:{{ruler.screen.top}}px;height:{{ruler.screen.room}}px">
+    <view class="ruler-rail" catchtouchstart="alignRuler" catchtouchmove="alignRuler">
+      <view class="ruler-axis" style="top:{{ruler.screen.inset}}px;height:{{ruler.screen.span}}px">
+        <view class="ruler-range {{ruler.calibrating?'reference-range':''}}" style="height:{{ruler.mark.offset}}px">
+          <view wx:if="{{ruler.calibrating}}" class="reference-text">{{references[ruler.ref].mm}} mm</view>
+        </view>
+        <view wx:if="{{ruler.calibrating}}" class="ruler-zero"><text>起点</text></view>
+        <block wx:else>
+          <view wx:for="{{ruler.ticks}}" wx:key="mm" class="tick tick-{{item.size}}" style="top:{{item.top}}px">
+            <text wx:if="{{item.label}}">{{item.label}}</text>
+          </view>
+          <text class="scale-unit">cm</text>
+        </block>
+        <view class="ruler-cursor {{ruler.locked?'fixed-mark':''}} {{ruler.calibrating?'':'measuring'}}" style="top:{{ruler.mark.offset}}px">
+          <view class="ruler-grip center" data-grip="1">
+            <image wx:if="{{ruler.locked}}" class="sm" src="/assets/i/lock.svg"/>
+            <view wx:else class="grip-lines" data-grip="1"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="ruler-side">
+      <block wx:if="{{ruler.calibrating}}">
+        <view class="ruler-title">校准刻度</view>
+        <view class="ruler-note">把参照物竖放在屏幕左侧，上端对齐起点，拖动橙线对齐下端。</view>
+        <view class="reference-options">
+          <view wx:for="{{references}}" wx:key="label" class="pill {{ruler.ref===index?'selected':''}}" data-index="{{index}}" data-action="reference" bindtap="rulerAction">{{item.label}}</view>
+        </view>
+      </block>
+      <block wx:else>
+        <view class="ruler-title">测量长度</view>
+        <view class="readout"><text class="reading">{{ruler.mark.cm}}</text> cm</view>
+        <view class="millimetres">{{ruler.mark.mm}} mm</view>
+        <view class="ruler-note">{{ruler.locked?'读数已锁定，解锁后可移动橙线。':'物品一端对齐 0 刻度，拖动橙线到另一端。'}}</view>
+      </block>
+      <view class="ruler-adjust">
+        <view class="small">{{ruler.calibrating?'微调橙线':'微调 · 每次 1 毫米'}}</view>
+        <view class="row gap">
+          <button class="nudge grow" aria-label="减少" disabled="{{ruler.locked}}" data-delta="-1" bindtap="nudgeRuler">−</button>
+          <button class="nudge grow" aria-label="增加" disabled="{{ruler.locked}}" data-delta="1" bindtap="nudgeRuler">＋</button>
+        </view>
+      </view>
+      <block wx:if="{{ruler.calibrating}}">
+        <button class="primary submit" bindtap="saveCalibration">完成校准</button>
+        <button wx:if="{{ruler.calibrated}}" class="link" bindtap="cancelCalibration">取消</button>
+      </block>
+      <block wx:else>
+        <button class="primary submit" data-action="lock" bindtap="rulerAction">{{ruler.locked?'解锁':'锁定读数'}}</button>
+        <button class="soft submit" data-action="zero" bindtap="rulerAction" disabled="{{ruler.locked}}">归零</button>
+        <button class="link" data-action="calibrate" bindtap="rulerAction">重新校准</button>
+      </block>
+    </view>
+  </view>
+</block>
+
+<block wx:if="{{route==='tool' && board}}">
+  <view wx:if="{{board.playing}}" class="board-full" bindtap="toggleControls" catchtouchmove="holdBoard">
+    <view class="board-screen {{board.sideways?'board-landscape':''}}" style="top:{{board.screen.top+board.screen.room/2}}px;width:{{board.sideways?board.screen.room:board.screen.width}}px;height:{{board.sideways?board.screen.width:board.screen.room}}px">
+      <view class="board-run {{board.right?'to-right':''}} {{board.paused?'is-paused':''}}" style="{{board.style}}">{{board.message}}</view>
+      <view class="board-controls row gap" wx:if="{{board.controls}}">
+        <button catchtap="toggleBoard">{{board.paused?'继续':'暂停'}}</button>
+        <button catchtap="stopBoard">退出全屏</button>
+      </view>
+    </view>
+  </view>
+  <block wx:else>
+    <view class="board-preview">
+      <view wx:if="{{board.message}}" class="board-run {{board.right?'to-right':''}}" style="{{board.style}}">{{board.message}}</view>
+      <view wx:else class="board-empty">字幕预览</view>
+    </view>
+    <view class="row between board-label"><text class="strong">字幕内容</text><view class="link" data-key="text" data-v="" bindtap="boardOption">清空</view></view>
+    <textarea class="area board-input" maxlength="80" value="{{board.text}}" data-key="text" bindinput="boardOption" placeholder="输入想展示的文字" cursor-spacing="18"/>
+    <view class="box board-options">
+      <view class="row board-setting">
+        <text class="board-key">字色</text>
+        <view class="grow row between">
+          <view wx:for="{{boardColors}}" wx:key="value" class="board-choice center {{board.color===index?'picked':''}}" data-key="color" data-v="{{index}}" bindtap="boardOption" aria-label="{{item.name}}">
+            <view class="board-swatch" style="background:{{item.value}}"></view>
+          </view>
+        </view>
+      </view>
+      <view class="row board-setting">
+        <text class="board-key">字号</text>
+        <slider class="grow" min="{{25}}" max="{{80}}" step="{{1}}" value="{{board.size}}" block-size="{{20}}" activeColor="#eb633c" backgroundColor="#eddfd2" block-color="#eb633c" data-key="size" bindchanging="boardOption" bindchange="boardOption" aria-label="字幕字号"/>
+        <text class="board-value">{{board.size}}%</text>
+      </view>
+      <view class="row board-setting">
+        <text class="board-key">速度</text>
+        <slider class="grow" min="{{1}}" max="{{10}}" value="{{board.speed}}" block-size="{{20}}" activeColor="#eb633c" backgroundColor="#eddfd2" block-color="#eb633c" data-key="speed" bindchanging="boardOption" bindchange="boardOption" aria-label="滚动速度"/>
+        <text class="board-value">{{board.speed}} 档</text>
+      </view>
+      <view class="row board-setting">
+        <text class="board-key">滚动</text>
+        <view class="toggle grow row">
+          <view class="grow {{!board.right?'picked':''}}" data-key="right" data-v="0" bindtap="boardOption">向左</view>
+          <view class="grow {{board.right?'picked':''}}" data-key="right" data-v="1" bindtap="boardOption">向右</view>
+        </view>
+      </view>
+      <view class="row board-setting">
+        <text class="board-key">播放</text>
+        <view class="toggle grow row">
+          <view class="grow {{board.landscape?'picked':''}}" data-key="landscape" data-v="1" bindtap="boardOption">横屏</view>
+          <view class="grow {{!board.landscape?'picked':''}}" data-key="landscape" data-v="0" bindtap="boardOption">竖屏</view>
+        </view>
+      </view>
+    </view>
+    <view class="action-space"></view>
+    <view class="tool-actions" style="padding-bottom:{{layout.bottom+9}}px"><view class="row">
+      <button class="primary grow" disabled="{{!board.message}}" bindtap="playBoard">全屏播放</button>
+    </view></view>
+  </block>
+</block>

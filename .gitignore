@@ -1,0 +1,18 @@
+node_modules/
+.cache/
+*.log
+.DS_Store
+Thumbs.db
+
+# 本机微信开发者工具与账号设置
+/project.config.json
+project.private.config.json
+/.wechat-test-appid
+
+# 本地凭据
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key

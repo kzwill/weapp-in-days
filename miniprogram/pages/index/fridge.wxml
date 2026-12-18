@@ -1,0 +1,158 @@
+<block wx:if="{{route==='fridge'}}">
+  <view class="fridge-head mint">
+    <view class="row gap">
+      <image class="food-hero-icon" src="/assets/i/fridge.svg"/>
+      <view class="grow">
+        <view class="food-heading">{{stockCount?'在库 '+stockCount+' 批食材':'冰箱里有什么？'}}</view>
+        <view wx:if="{{stockCount}}" class="fridge-desc">{{soon}} 批三天内到期 · {{overdue}} 批已过期</view>
+        <view wx:else class="fridge-desc">记下余量，到期前优先用</view>
+      </view>
+    </view>
+    <view class="row gap shelf-buttons">
+      <button class="stock-link grow" data-route="stock" bindtap="go">＋ 添加食材</button>
+      <button class="shelf-outline grow" data-route="suggest" bindtap="go">能做什么菜</button>
+    </view>
+  </view>
+  <view wx:if="{{warning}}" class="alert">有 {{warning}} 批记录的用量超过了库存。请核对做饭记录，或点食材修正实际余量。</view>
+  <view wx:if="{{pendingFood}}" class="line row box intake-entry" data-route="intake" bindtap="go">
+    <image class="icon" src="/assets/i/basket.svg"/>
+    <text class="grow">{{pendingFood}} 项已买食材待入库</text><text class="accent">已买入库</text><image class="sm" src="/assets/i/arrow.svg"/>
+  </view>
+  <block wx:if="{{hasStock}}">
+    <view class="row gap search-row">
+      <view class="search row grow"><image class="icon" src="/assets/i/search.svg"/><input data-key="fridgeSearch" value="{{fridgeSearch}}" bindinput="search" placeholder="搜食材" confirm-type="search"/></view>
+      <picker range="{{zoneFilters}}" value="{{zoneIndex}}" bindchange="setZoneFilter" aria-label="选择分区">
+        <view class="field no-margin row zone-control">{{zoneFilters[zoneIndex]}}<image class="sm" src="/assets/i/down.svg"/></view>
+      </picker>
+    </view>
+    <view class="row filters stock-tabs">
+      <view class="filter {{fridgeTab===item.key?'chosen':''}}" wx:for="{{stockFilters}}" wx:key="key" bindtap="option" data-key="fridgeTab" data-value="{{item.key}}">{{item.key}} {{item.count}}</view>
+    </view>
+    <view wx:if="{{stockRows.length}}" class="box inset">
+      <view class="batch row" wx:for="{{stockRows}}" wx:key="id" data-route="stock" data-id="{{item.id}}" bindtap="go" hover-class="pressed">
+        <view class="batch-bar {{item.shortage||item.overdue?'red':item.soon?'gold':''}}"></view>
+        <view class="grow">
+          <view class="strong">{{item.name}}<text class="batch-qty">{{item.left}}{{item.unit}}</text></view>
+          <view class="small">{{item.zone}} · <text class="{{item.shortage||item.overdue?'bad':item.soon?'accent':''}}">{{item.expiryText}}</text></view>
+        </view>
+        <view wx:if="{{item.shortage}}" class="bad compact-action">核对</view>
+        <view wx:elif="{{item.left}}" class="compact-action {{item.overdue?'bad':''}}" data-route="consume" data-id="{{item.id}}" catchtap="go">{{item.overdue?'处理':'用掉'}}</view>
+        <view wx:else class="compact-action" catchtap="restock" data-id="{{item.id}}">补货</view>
+      </view>
+    </view>
+    <view class="empty box" wx:else>{{fridgeSearch?'没有匹配的食材':fridgeTab==='临期'?'三天内没有到期食材':fridgeTab==='过期'?'没有已过期的食材':'这里还没有食材'}}</view>
+    <view class="hint">点食材可以改余量和到期日。同一种食材分批存放，做饭时优先用快到期的。</view>
+  </block>
+  <view wx:else class="empty box">
+    <view class="strong">从最容易忘的食材开始</view>
+    <view class="muted">比如一盒牛奶、三个番茄。也可从清单入库。</view>
+    <view class="link center" bindtap="go" data-route="shopping">去购物清单<image class="sm" src="/assets/i/arrow.svg"/></view>
+  </view>
+</block>
+
+<block wx:if="{{route==='stock'}}">
+  <view wx:if="{{form.shortage}}" class="alert">用量超出 {{form.shortage}}{{form.unit}}。请核对记录，或填入当前实际余量。</view>
+  <view class="label">食材名称</view>
+  <input class="field" data-k="name" bindinput="field" placeholder="例如，番茄" maxlength="40" disabled="{{form.locked}}" value="{{form.name}}"/>
+  <view class="row gap">
+    <view class="grow">
+      <view class="label">{{focus?'当前剩余':'数量'}}</view>
+      <input type="digit" class="field" value="{{form.qty}}" data-k="qty" bindinput="field" maxlength="14" placeholder="例如，3"/>
+    </view>
+    <view class="grow">
+      <view class="label">单位</view>
+      <input class="field" value="{{form.unit}}" data-k="unit" bindinput="field" maxlength="12" disabled="{{form.locked}}" placeholder="可手填"/>
+    </view>
+  </view>
+  <view wx:if="{{!form.locked}}" class="unit-row row">
+    <view class="unit-short {{item===form.unit?'accent':''}}" wx:for="{{units}}" wx:key="*this" data-k="unit" data-v="{{item}}" bindtap="field">{{item}}</view>
+  </view>
+  <view wx:else class="small">已关联购物或做饭记录，食材名称和单位保持不变。</view>
+  <view wx:if="{{form.taken}}" class="hint">做饭记录已扣 {{form.taken}}{{form.unit}}，直接填写现在还剩多少。</view>
+  <view class="label">存放位置</view>
+  <view class="row gap">
+    <view class="pill grow {{form.zone===item?'selected':''}}" wx:for="{{zones}}" wx:key="*this" data-k="zone" data-v="{{item}}" bindtap="field">{{item}}</view>
+  </view>
+  <view class="label">到期日 <text class="small">选填</text></view>
+  <picker mode="date" value="{{form.expires||today}}" data-k="expires" bindchange="field">
+    <view class="field row between">{{form.expires||'选择日期'}}<image class="icon" src="/assets/i/calendar.svg"/></view>
+  </picker>
+  <view class="row options expiry-shortcuts">
+    <view class="pill grow" data-days="3" bindtap="expiryShortcut">3 天后</view>
+    <view class="pill grow" data-days="7" bindtap="expiryShortcut">7 天后</view>
+    <view class="pill grow" data-days="30" bindtap="expiryShortcut">30 天后</view>
+    <view class="pill grow" data-days="-1" bindtap="expiryShortcut">不设</view>
+  </view>
+  <view class="hint">绑定后双方可见。到期提示显示在厨房和冰箱里。</view>
+  <button class="primary submit" bindtap="saveFood">{{focus?'保存修改':'放入冰箱'}}</button>
+  <button wx:if="{{focus}}" class="danger" bindtap="discard">移除这批食材</button>
+</block>
+
+<block wx:if="{{route==='consume'}}">
+  <view class="box pad top-space">
+    <view class="heading">{{form.name}}</view>
+    <view class="muted">{{form.zone}} · 还剩 {{form.left}}{{form.unit}}{{form.expires?' · '+form.expires+' 到期':''}}</view>
+    <view class="label">{{form.overdue?'要移除的数量':'这次用掉多少'}}{{form.unit?'（'+form.unit+'）':''}}</view>
+    <input class="field" type="digit" maxlength="14" data-k="qty" value="{{form.qty}}" bindinput="field"/>
+    <view class="row gap">
+      <view wx:if="{{form.left>=0.002}}" class="pill grow" data-ratio="{{0.5}}" bindtap="amountShortcut">一半</view>
+      <view class="pill grow" data-ratio="{{1}}" bindtap="amountShortcut">全部</view>
+    </view>
+    <view class="hint">只调整这批库存。如果会记这道菜，可在做饭记录里扣减一次。</view>
+    <button class="primary submit" bindtap="saveFood">{{form.overdue?'确认移除用量':'确认用掉'}}</button>
+  </view>
+</block>
+
+<block wx:if="{{route==='intake'}}">
+  <view class="label">选中要放入冰箱的食材</view>
+  <view class="hint">数量可以改为实际买回的量。入库不改动购物清单，已入库的部分不会重复添加。</view>
+  <view class="row gap">
+    <view class="pill grow {{form.zone===item?'selected':''}}" wx:for="{{zones}}" wx:key="*this" data-k="zone" data-v="{{item}}" bindtap="field">{{item}}</view>
+  </view>
+  <view wx:for="{{form.lines}}" wx:key="id" class="box receive-row">
+    <view class="row gap">
+      <view class="grow row gap tap-line" bindtap="lineField" data-index="{{index}}" data-k="checked">
+        <view class="checker center {{item.checked?'checked':''}}"><image wx:if="{{item.checked}}" class="sm" src="/assets/i/check.svg"/></view>
+        <view class="grow strong">{{item.name}}</view>
+      </view>
+      <input class="field no-margin receive-qty" type="digit" data-index="{{index}}" data-k="qty" value="{{item.qty}}" placeholder="数量" maxlength="14" bindinput="lineField"/>
+      <text class="unit-label" wx:if="{{item.unit && item.unitFixed}}">{{item.unit}}</text>
+      <input wx:else class="field no-margin receive-unit" data-index="{{index}}" data-k="unit" value="{{item.unit}}" placeholder="单位" maxlength="12" bindinput="lineField"/>
+    </view>
+    <view class="small" wx:if="{{item.booked}}">已有 {{item.booked}}{{item.unit}} 入过库，本次只补差额。</view>
+    <view wx:if="{{item.available}}" class="row between">
+      <text class="small stock-hint">冰箱有 {{item.available}}{{item.unit}}{{item.available>=item.credited?'，够用':''}}</text>
+      <view wx:if="{{item.fillGap}}" class="link" data-index="{{index}}" data-k="fillGap" bindtap="lineField">只补 {{item.fillGap}}{{item.unit}}</view>
+    </view>
+    <view class="row between">
+      <text class="small">{{item.day}} 清单</text>
+      <picker mode="date" data-index="{{index}}" data-k="expires" value="{{item.expires||today}}" bindchange="lineField">
+        <view class="link">{{item.expires||'到期日（选填）'}}<image class="sm" src="/assets/i/calendar.svg"/></view>
+      </picker>
+      <view class="link" wx:if="{{item.expires}}" data-k="clear" data-index="{{index}}" bindtap="lineField">清除</view>
+    </view>
+  </view>
+  <button class="primary submit" bindtap="saveFood">确认入库</button>
+</block>
+
+<block wx:if="{{route==='suggest'}}">
+  <view class="hint">优先推荐能用掉临期食材的菜。按食谱里的名称和单位核对用量，已过期和用完的食材不计入。</view>
+  <view class="box recipe-match" wx:for="{{suggestions}}" wx:key="id" data-route="detail" data-id="{{item.id}}" bindtap="go" hover-class="pressed">
+    <view class="row gap">
+      <image mode="aspectFill" src="{{item.photo}}" class="thumb"/>
+      <view class="grow">
+        <view class="strong">{{item.title}}</view>
+        <view wx:if="{{item.priority}}" class="accent small">优先用 {{item.priority}}</view>
+        <view wx:else class="small">有 {{item.matches}}</view>
+      </view>
+      <image class="sm" src="/assets/i/arrow.svg"/>
+    </view>
+    <view class="match-note {{item.ready?'ready':''}}">{{item.ready?'食材已备齐':'还需 '+item.missing}}</view>
+  </view>
+  <view wx:if="{{!suggestions.length}}" class="empty box">
+    <image class="big-art" src="/assets/i/fridge.svg"/>
+    <view class="strong">暂时没有匹配的菜</view>
+    <view class="muted">试试按食谱用的单位添加食材</view>
+    <view class="link center" data-route="stock" bindtap="go">＋ 添加食材</view>
+  </view>
+</block>

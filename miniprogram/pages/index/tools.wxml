@@ -1,0 +1,288 @@
+<block wx:if="{{route==='tools'}}">
+  <view class="tool-group" wx:for="{{toolGroups}}" wx:for-item="group" wx:key="title">
+    <view class="section"><text class="section-title">{{group.title}}</text></view>
+    <view class="tool-grid">
+      <view wx:for="{{group.items}}" wx:key="kind" class="tool-card center tone-{{item.tone}}" bindtap="openTool" data-kind="{{item.kind}}" hover-class="pressed">
+        <image class="tool-art" src="/assets/i/{{item.kind}}.svg"/>
+        <text class="tool-title">{{item.title}}</text>
+      </view>
+    </view>
+  </view>
+</block>
+
+<include src="./everyday.wxml"/>
+<block wx:if="{{route==='tool' && desk}}">
+  <canvas type="2d" class="photo-canvas" id="photoCanvas"></canvas>
+  <canvas wx:if="{{desk.kind==='compress'}}" type="2d" class="photo-canvas" id="liveCanvas"></canvas>
+  <block wx:if="{{desk.outputs.length}}">
+    <view class="section row between"><view class="section-title">处理完成</view><view class="link" bindtap="stepToolBack">继续调整</view></view>
+    <view class="box pad result-item" wx:for="{{desk.outputs}}" wx:key="path">
+      <image class="photo-result" mode="aspectFit" src="{{item.path}}" data-path="{{item.path}}" bindtap="viewPhoto"/>
+      <view class="row between gap">
+        <view class="grow">
+          <view class="strong">{{item.before?item.before+' → ':''}}{{item.bytes}}</view>
+          <view class="small">{{item.width}} × {{item.height}} px{{item.unchanged?' · 已达标，保留原图':''}}</view>
+        </view>
+        <button class="primary small-btn" data-index="{{index}}" bindtap="savePhoto" disabled="{{busy}}">{{preview?'下载图片':'保存相册'}}</button>
+      </view>
+    </view>
+    <button wx:if="{{desk.outputs.length>1}}" class="primary submit" bindtap="savePhoto" disabled="{{busy}}">全部保存</button>
+    <button class="soft submit" bindtap="finishTool" disabled="{{busy}}">返回工具</button>
+  </block>
+  <block wx:elif="{{crop}}">
+    <view class="row between editor-top">
+      <view class="strong">{{crop.side>=0?desk.sides[crop.side].label:crop.side===-2?photoFormats[crop.index].label+' · 调整取景':'调整裁剪范围'}}</view>
+      <view class="link" bindtap="cropChange" data-action="reset">恢复原图</view>
+    </view>
+    <view class="crop-wrap center">
+      <view id="cropStage" class="crop-stage" style="width:{{crop.w}}px;height:{{crop.h}}px" catchtouchstart="cropStart" catchtouchmove="cropMove" catchtouchend="cropEnd" catchtouchcancel="cropEnd">
+        <view class="crop-clip"><image class="crop-source" src="{{crop.file.path}}" style="{{crop.imageStyle}}"/></view>
+        <view class="crop-clip" wx:if="{{crop.side<0}}">
+          <view class="crop-mask" style="{{crop.mask}}"><view class="crop-thirds"></view><view class="crop-thirds across"></view></view>
+        </view>
+        <view class="crop-edge" wx:for="{{crop.dots}}" wx:key="id" style="{{item.line}}"></view>
+        <view class="crop-dot center" wx:for="{{crop.dots}}" wx:key="id" style="{{item.place}}" data-index="{{index}}" catchtouchstart="cropStart"><view class="knob"></view></view>
+      </view>
+    </view>
+    <view class="row crop-zoom">
+      <text class="zoom-readout">照片 {{crop.percent}}%</text>
+      <view class="zoom-step center {{crop.percent<=100?'dim':''}}" aria-label="缩小照片" bindtap="cropZoom" data-step="-25">−</view>
+      <slider class="grow" min="{{100}}" max="{{crop.maxPercent}}" value="{{crop.percent}}" step="{{1}}" block-size="{{21}}" activeColor="#eb633c" backgroundColor="#eddfd2" block-color="#eb633c" aria-label="照片缩放" bindchanging="cropZoom" bindchange="cropZoom" disabled="{{busy}}"/>
+      <view class="zoom-step center {{crop.percent>=crop.maxPercent?'dim':''}}" aria-label="放大照片" bindtap="cropZoom" data-step="25">＋</view>
+    </view>
+    <view class="row gap crop-summary">
+      <view wx:if="{{crop.preview}}" class="proof-frame" style="{{crop.preview.box}}"><image style="{{crop.preview.image}}" src="{{crop.file.path}}"/></view>
+      <view class="grow">
+        <view class="strong">{{crop.side>=0?'对齐证件四角':crop.target}}</view>
+        <view class="small">{{crop.percent>100?'单指拖动照片，双指缩放':'双指缩放照片，拖动中间移框'}}{{crop.side>=0?'，拖圆点对齐证件。':'，拖四角调范围。'}}</view>
+      </view>
+    </view>
+    <view wx:if="{{crop.side===-1}}" class="options row crop-ratios">
+      <view wx:for="{{ratioLabels}}" wx:key="*this" class="pill grow {{crop.index===index?'selected':''}}" data-index="{{index}}" bindtap="cropChange">{{item}}</view>
+    </view>
+    <view class="row gap">
+      <view class="pill grow" data-action="rotate" bindtap="cropChange">旋转 90°</view>
+      <view class="pill grow" data-action="smaller" bindtap="cropChange">缩小选区</view>
+      <view class="pill grow" data-action="larger" bindtap="cropChange">放大选区</view>
+    </view>
+    <view class="action-space"></view>
+    <view class="tool-actions" style="padding-bottom:{{layout.bottom+9}}px"><view class="row gap">
+      <button class="soft grow" disabled="{{busy}}" bindtap="stepToolBack">取消</button>
+      <button class="primary grow" disabled="{{busy}}" bindtap="applyCrop">{{crop.side>=0?'确认裁剪':crop.side===-2?'确认取景':'完成裁剪'}}</button>
+    </view></view>
+  </block>
+  <block wx:elif="{{desk.document}}">
+    <view class="section row between"><text class="section-title">文件已生成</text><view class="link" bindtap="stepToolBack">继续调整</view></view>
+    <view class="box pad row gap">
+      <image class="medium" src="/assets/i/{{desk.kind}}.svg"/>
+      <view class="grow"><view class="strong">{{desk.document.fileName}}</view>
+      <view class="small">{{desk.kind==='pdf'?desk.files.length:1}} 页 · {{desk.document.bytes}}</view></view>
+    </view>
+    <view class="hint">{{desk.kind==='pdf'?'按选图顺序，每张图片一页。':'竖版 A4，打印时选择实际大小（100%）。'}}退出后清理临时文件，请先{{preview?'下载':'保存或转发'}}。</view>
+    <view class="row gap submit">
+      <button wx:if="{{!preview}}" class="soft grow" disabled="{{busy}}" data-action="open" bindtap="sendDocument">打开预览</button>
+      <button class="primary grow" disabled="{{busy}}" data-action="share" bindtap="sendDocument">{{preview?'下载文件':'转发文件'}}</button>
+    </view>
+  </block>
+  <block wx:elif="{{desk.kind==='idcard'}}">
+    <view class="row between editor-top">
+      <view class="strong">身份证正反面</view>
+      <view wx:if="{{desk.sides[0].photo && desk.sides[1].photo}}" class="link" bindtap="switchSides"><image class="sm" src="/assets/i/refresh.svg"/>交换两面</view>
+      <text wx:else class="small">选择照片后校正四角</text>
+    </view>
+    <view class="side-grid">
+      <view class="box card-slot" wx:for="{{desk.sides}}" wx:key="label">
+        <view class="strong">{{item.label}}</view>
+        <block wx:if="{{item.photo}}">
+          <image class="card-face" src="{{item.photo.path}}" mode="aspectFit" data-path="{{item.photo.path}}" bindtap="viewPhoto"/>
+          <view class="row between">
+            <view class="link" bindtap="pickImages" data-side="{{index}}">重选</view>
+            <view class="link" bindtap="editCrop" data-side="{{index}}">调整裁剪</view>
+          </view>
+        </block>
+        <view wx:else class="drop-zone center" bindtap="pickImages" data-side="{{index}}" hover-class="pressed">
+          <image class="medium" src="/assets/i/camera.svg"/>
+          <text>选择{{index===0?'人像面':'国徽面'}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="row between editor-top"><text class="strong">打印预览</text><text class="small">A4 竖版 · 1 页</text></view>
+  </block>
+  <block wx:else>
+    <view class="photo-choose center" wx:if="{{!desk.files.length}}" bindtap="pickImages" hover-class="pressed">
+      <image class="tool-art" src="/assets/i/{{desk.kind}}.svg"/>
+      <view class="strong">选择图片</view>
+      <view class="muted">{{desk.multi?'相册或拍照，最多选择 9 张':'从相册选择或直接拍照'}}</view>
+    </view>
+    <block wx:else>
+      <view class="row between editor-top">
+        <view class="grow">
+          <view class="strong">{{desk.multi?'已选 '+desk.files.length+' 张':'原图 '+desk.current.bytes}}</view>
+          <view class="small" wx:if="{{!desk.multi}}">{{desk.current.width}} × {{desk.current.height}} px</view>
+        </view>
+        <view wx:if="{{!desk.multi || desk.files.length<9}}" class="link" bindtap="pickImages">{{desk.multi?'＋ 继续添加':'重新选择'}}</view>
+      </view>
+      <block wx:if="{{desk.multi}}">
+        <view class="row photo-list">
+          <view wx:for="{{desk.files}}" wx:key="path" class="line file-cell {{desk.active===index?'focused':''}}" data-key="active" data-v="{{index}}" bindtap="toolOption">
+            <image mode="aspectFill" style="transform:rotate({{item.turn*90}}deg)" src="{{item.path}}"/>
+            <text class="file-no">{{index+1}}</text>
+          </view>
+        </view>
+        <view class="row between file-controls">
+          <block wx:if="{{desk.kind==='compress'}}">
+            <view class="small grow">原图 <text class="strong">{{desk.current.bytes}}</text> · {{desk.current.width}} × {{desk.current.height}} px</view>
+          </block>
+          <block wx:else>
+            <view class="file-op center {{!desk.active?'dim':''}}" data-action="up" data-index="{{desk.active}}" bindtap="arrange"><image class="sm" src="/assets/i/back.svg"/>前移</view>
+            <view class="file-op center {{desk.active===desk.files.length-1?'dim':''}}" data-action="down" data-index="{{desk.active}}" bindtap="arrange">后移<image class="sm" src="/assets/i/arrow.svg"/></view>
+            <view wx:if="{{desk.kind==='pdf'}}" class="file-op center" data-action="rotate" data-index="{{desk.active}}" bindtap="arrange"><image class="sm" src="/assets/i/refresh.svg"/>旋转</view>
+          </block>
+          <view class="file-op center" data-action="remove" data-index="{{desk.active}}" bindtap="arrange">移除</view>
+        </view>
+      </block>
+    </block>
+    <block wx:if="{{desk.kind==='compress'}}">
+      <block wx:if="{{desk.files.length}}">
+        <view class="compare">
+          <image class="compare-image" mode="aspectFit" src="{{original||!proof.path?desk.current.path:proof.path}}" bindtap="viewPhoto" data-path="{{original||!proof.path?desk.current.path:proof.path}}"/>
+          <view class="proof-label">{{original?'原图':proof.pending?'更新预览中':proof.draft?'试压中':proof.error?'预览不可用':!proof.path?'原图':proof.unchanged?'已达标 · 保留原图':'压缩预览'}}</view>
+          <view wx:if="{{proof.path && !proof.pending && !proof.unchanged}}" class="compare-toggle center" bindtap="toggleSource">{{original?'看压缩图':'看原图'}}</view>
+        </view>
+        <view class="row between compare-metrics">
+          <view class="strong">{{proof.pending?'正在试压…':proof.error?'请重试或直接压缩':proof.path?proof.bytes:'请输入有效上限'}}</view>
+          <view wx:if="{{proof.path&&!proof.pending}}" class="small">{{proof.width}} × {{proof.height}} px <text wx:if="{{proof.saved}}" class="income"> · 减小 {{proof.saved}}%</text></view>
+        </view>
+      </block>
+      <view class="box edit-panel">
+        <view class="row between"><view class="strong">{{desk.files.length>1?'每张大小上限':'目标大小上限'}}</view>
+          <view class="number-box row"><input type="number" value="{{desk.kb}}" placeholder="大小" maxlength="5" data-key="kb" bindinput="toolOption"/><text class="muted">KB</text></view>
+        </view>
+        <block wx:if="{{desk.files.length}}">
+          <slider min="{{0}}" max="{{1000}}" step="{{1}}" value="{{desk.slide}}" block-size="{{22}}" activeColor="#eb633c" backgroundColor="#eddfd2" block-color="#eb633c" aria-label="压缩大小上限" data-key="slide" bindchanging="toolOption" bindchange="toolOption"/>
+          <view class="row between small"><text>更小 · 1 KB</text><text>更清晰 · {{desk.kbMax}} KB</text></view>
+        </block>
+        <view class="row options">
+          <view wx:for="{{kbOptions}}" wx:key="*this" class="pill grow {{desk.kb===item?'selected':''}}" data-key="kb" data-v="{{item}}" bindtap="toolOption">{{item}} KB</view>
+        </view>
+      </view>
+      <view class="hint">{{desk.files.length?'点图片放大查看。':'选图后拖动滑块，对比原图和压缩效果。'}}100 KB 按 100,000 字节计算。</view>
+    </block>
+    <block wx:if="{{desk.kind==='stitch'}}">
+      <view class="work-surface center" wx:if="{{desk.files.length>1}}">
+        <view class="stitch-preview" style="{{desk.layout.style}}">
+          <image wx:for="{{desk.layout.cells}}" wx:key="path" src="{{item.path}}" style="{{item.style}}"/>
+        </view>
+      </view>
+      <view wx:if="{{desk.files.length>1}}" class="row between compare-metrics"><text class="strong">拼图预览</text><text class="small">{{desk.layout.width}} × {{desk.layout.height}} px</text></view>
+      <view wx:elif="{{desk.files.length}}" class="hint">再选一张图片，即可查看拼图效果。</view>
+      <view class="box edit-panel">
+        <view class="row options">
+          <view wx:for="{{directions}}" wx:key="value" class="pill grow {{desk.direction===item.value?'selected':''}}" data-key="direction" data-v="{{item.value}}" bindtap="toolOption">{{item.label}}</view>
+        </view>
+        <view class="row between"><text class="strong">图片间距</text><text class="muted">{{desk.gap}} px</text></view>
+        <slider min="{{0}}" max="{{48}}" value="{{desk.gap}}" activeColor="#eb633c" block-color="#eb633c" backgroundColor="#eddfd2" block-size="{{22}}" aria-label="图片间距" data-key="gap" bindchanging="toolOption" bindchange="toolOption"/>
+        <view class="row options">
+          <view wx:for="{{gaps}}" wx:key="*this" class="pill grow {{desk.gap===item?'selected':''}}" data-key="gap" data-v="{{item}}" bindtap="toolOption">{{item}}</view>
+        </view>
+        <view class="row gap color-row"><view class="grow strong">背景色</view>
+          <view wx:for="{{colors}}" wx:key="*this" class="swatch {{desk.color===item?'swatch-on':''}}" style="background:{{item}}" data-key="color" data-v="{{item}}" bindtap="toolOption"></view>
+        </view>
+      </view>
+      <view class="hint">至少选择两张。超大拼图会连同间距一起等比缩小。</view>
+    </block>
+    <block wx:if="{{desk.kind==='resize'}}">
+      <block wx:if="{{desk.files.length}}">
+        <view class="work-surface center">
+          <view wx:if="{{desk.previewSize}}" class="proof-frame" style="{{desk.previewSize.box}}">
+            <image style="{{desk.previewSize.image}}" src="{{desk.current.path}}"/>
+          </view>
+          <text wx:else class="muted">输入宽高查看预览</text>
+        </view>
+        <view class="row between compare-metrics">
+          <view class="strong {{desk.oversize?'size-warning':''}}">{{desk.previewSize?desk.width+' × '+desk.height+' px':'调整图片尺寸'}}</view>
+          <view wx:if="{{desk.portrait}}" class="link" data-side="{{-2}}" bindtap="editCrop">调整取景<image class="sm" src="/assets/i/arrow.svg"/></view>
+          <view wx:else class="link" data-path="{{desk.current.path}}" bindtap="viewPhoto">看原图</view>
+        </view>
+      </block>
+      <view class="row between preset-title">
+        <view class="strong">证件照规格</view>
+        <view class="link {{desk.format<0?'current-size':''}}" bindtap="chooseFormat" data-index="{{-1}}">自定义尺寸</view>
+      </view>
+      <view class="format-grid">
+        <view wx:for="{{photoFormats}}" wx:key="label" class="size-card {{desk.format===index?'checked-size':''}}" data-index="{{index}}" bindtap="chooseFormat">
+          <view class="strong">{{item.label}}</view>
+          <view class="small">{{item.width}}×{{item.height}}</view>
+        </view>
+      </view>
+      <block wx:if="{{desk.format>=0}}">
+        <view class="box edit-panel">
+          <view class="row between"><text class="strong">{{photoFormats[desk.format].label}}</text><text class="muted">{{photoFormats[desk.format].mm}} · 300 ppi</text></view>
+          <view class="hint">等比裁剪，保留人物比例。{{desk.files.length?'点「调整取景」移动或缩放选区。':'选图后可以手动调整取景。'}}</view>
+        </view>
+      </block>
+      <block wx:elif="{{desk.files.length}}">
+        <view class="row gap size-fields">
+          <view class="grow"><view class="label">宽度（px）</view><input class="field" type="number" maxlength="5" value="{{desk.width}}" data-key="width" bindinput="toolOption"/></view>
+          <view class="grow"><view class="label">高度（px）</view><input class="field" type="number" maxlength="5" value="{{desk.height}}" data-key="height" bindinput="toolOption"/></view>
+        </view>
+        <view class="row between aspect-lock">
+          <view class="row gap">等比缩放<switch checked="{{desk.lock}}" color="#ec6842" data-key="lock" bindchange="toolOption"/></view>
+          <view class="number-box row"><input type="number" maxlength="4" value="{{desk.pct}}" placeholder="比例" data-key="pct" bindinput="toolOption"/>%</view>
+        </view>
+        <slider class="scale-slider" min="{{1}}" max="{{100}}" value="{{desk.pct||100}}" activeColor="#eb633c" block-color="#eb633c" backgroundColor="#eddfd2" block-size="{{22}}" aria-label="等比缩放百分比" data-key="pct" bindchanging="toolOption" bindchange="toolOption"/>
+        <view class="row options scale-presets">
+          <view wx:for="{{percentages}}" wx:key="*this" class="pill grow {{desk.pct===item?'selected':''}}" data-key="pct" data-v="{{item}}" bindtap="toolOption">{{item}}%</view>
+        </view>
+        <view class="{{desk.oversize?'alert':'hint'}}">{{desk.oversize?'尺寸过大，请缩小到 '+desk.suggestedPct+'% 或手动调整。':'最长边 4096 像素，总像素不超过 800 万。'}}</view>
+      </block>
+      <view wx:else class="hint">可预先选好规格，或选图后按像素和百分比自定义。</view>
+    </block>
+    <block wx:if="{{desk.kind==='pdf'}}">
+      <block wx:if="{{desk.sheet}}">
+        <view class="work-surface center">
+          <view class="proof-frame paper-sheet" style="{{desk.sheet.box}}"><image src="{{desk.current.path}}" style="{{desk.sheet.image}}"/></view>
+        </view>
+        <view class="row between compare-metrics">
+          <view class="strong">第 {{desk.active+1}} / {{desk.files.length}} 页</view>
+          <text class="muted">{{desk.sheet.title}}</text>
+        </view>
+      </block>
+      <view class="row options">
+        <view class="pill grow {{desk.paper==='a4'?'selected':''}}" data-key="paper" data-v="a4" bindtap="toolOption">A4 纸张</view>
+        <view class="pill grow {{desk.paper==='fit'?'selected':''}}" data-key="paper" data-v="fit" bindtap="toolOption">原图比例</view>
+      </view>
+      <view class="hint">每张图片一页。{{desk.paper==='a4'?'自动选择纸张方向，居中留白。':'贴合图片，不留白边。'}}</view>
+    </block>
+    <block wx:if="{{desk.kind==='crop'}}">
+      <image wx:if="{{desk.current}}" src="{{desk.current.path}}" class="compare-image" mode="aspectFit" data-path="{{desk.current.path}}" bindtap="viewPhoto"/>
+      <view class="hint">选图后拖动四角裁剪，支持固定比例、双指缩放和旋转。</view>
+    </block>
+  </block>
+  <block wx:if="{{!crop && !desk.outputs.length}}">
+    <block wx:if="{{desk.kind==='idcard'}}">
+      <view class="paper-preview">
+        <view wx:for="{{desk.sides}}" wx:key="label" class="paper-side center">
+          <image wx:if="{{item.photo}}" src="{{item.photo.path}}" data-path="{{item.photo.path}}" bindtap="viewPhoto"/>
+          <view wx:else class="paper-empty center" data-side="{{index}}" bindtap="pickImages">{{index?'国徽面':'人像面'}}</view>
+        </view>
+      </view>
+      <view wx:if="{{!desk.document}}" class="hint center">85.60 × 53.98 毫米 · 打印请选实际大小</view>
+    </block>
+    <button wx:if="{{desk.document}}" class="soft submit" bindtap="finishTool" disabled="{{busy}}">返回工具</button>
+    <block wx:else>
+      <block wx:if="{{desk.kind==='pdf'||desk.kind==='idcard'}}">
+        <view class="field row gap name-line"><text class="muted">文件名</text><input class="grow" value="{{desk.filename}}" placeholder="请输入文件名" maxlength="60" data-key="filename" bindinput="toolOption"/><text class="muted">{{desk.kind==='pdf'?'.pdf':'.docx'}}</text></view>
+      </block>
+      <block wx:if="{{desk.files.length||desk.kind==='idcard'}}">
+        <view class="action-space"></view>
+        <view class="tool-actions" style="padding-bottom:{{layout.bottom+9}}px">
+          <view class="row">
+            <button wx:if="{{desk.kind==='crop'}}" class="primary grow" data-side="{{-1}}" bindtap="editCrop" disabled="{{busy}}">调整裁剪</button>
+            <button wx:else class="primary grow" disabled="{{busy || (desk.kind==='idcard'?(!desk.sides[0].photo || !desk.sides[1].photo):desk.files.length<(desk.kind==='stitch'?2:1))}}" bindtap="processImages">{{desk.action}}</button>
+          </view>
+        </view>
+      </block>
+    </block>
+  </block>
+</block>

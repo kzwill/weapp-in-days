@@ -1,0 +1,144 @@
+<block wx:if="{{route==='calendar' || route==='schedule'}}">
+  <block wx:if="{{route==='calendar'}}">
+    <view class="row life-hero" data-route="love" bindtap="go" hover-class="pressed">
+      <image class="life-heart" src="/assets/i/hearton.svg"/>
+      <view class="grow"><view class="life-title">{{loveDays?'在一起的第 '+loveDays+' 天':'记下我们在一起的日子'}}</view>
+      <view class="life-sub">{{loveDays?'从 '+loveDate+' 开始':'设置恋爱起始日'}}</view></view>
+      <image class="sm" src="/assets/i/arrow.svg"/>
+    </view>
+    <view class="row life-links">
+      <view class="shortcut" data-route="gifts" bindtap="go" hover-class="pressed"><view class="art gift center"><image class="art-icon" src="/assets/i/gift.svg"/></view>人情往来</view>
+      <view class="shortcut" data-route="schedule" data-kind="anniv" bindtap="go" hover-class="pressed"><view class="art date center"><image class="art-icon" src="/assets/i/date.svg"/></view>纪念日</view>
+      <view class="shortcut" data-route="schedule" data-kind="event" bindtap="go" hover-class="pressed"><view class="art plan center"><image class="art-icon" src="/assets/i/plan.svg"/></view>私人日程</view>
+    </view>
+  <view class="box calendar">
+    <view class="row between">
+      <view class="row">
+        <view class="hit center" data-delta="{{-1}}" bindtap="changeMonth" aria-label="上个月"><image class="icon" src="/assets/i/back.svg"/></view>
+        <text class="strong">{{monthLabel}}</text>
+        <view class="hit center" data-delta="{{1}}" bindtap="changeMonth" aria-label="下个月"><image class="icon" src="/assets/i/arrow.svg"/></view>
+      </view>
+      <view class="link" data-delta="{{0}}" bindtap="changeMonth">今天</view>
+    </view>
+    <view class="grid">
+      <text wx:for="{{week}}" wx:key="*this" class="cell small">{{item}}</text>
+      <view wx:for="{{grid}}" wx:key="date" class="cell" bindtap="selectDate" data-date="{{item.date}}">
+        <view class="cell-day {{item.today?'now':''}} {{selected===item.date?'picked-date':''}}">{{item.num}}</view>
+        <view class="dot {{item.mark}}"></view>
+      </view>
+    </view>
+  </view>
+  </block>
+  <view wx:if="{{route==='schedule'}}" class="hint">{{scope==='anniv'?'绑定后两人共享纪念日，提醒时间各自设置。':'私人日程仅自己可见。'}}</view>
+  <view class="row gap">
+    <button wx:if="{{route==='calendar'||scope==='anniv'}}" class="soft grow" data-route="date" data-kind="anniv" bindtap="go">＋ 纪念日</button>
+    <button wx:if="{{route==='calendar'||scope==='event'}}" class="primary grow" data-route="date" data-kind="event" bindtap="go">＋ 私人日程</button>
+  </view>
+  <view class="section row between day-actions">
+    <text class="section-title">{{selected||(route==='schedule'?'全部记录':'我的日子')}}</text>
+    <view class="link" wx:if="{{selected}}" data-key="selected" data-value="" bindtap="option">查看全部</view>
+    <picker wx:elif="{{route==='calendar'}}" range="{{scopeLabels}}" value="{{scope==='anniv'?1:scope==='event'?2:0}}" bindchange="lifeFilter">
+      <view class="link">{{scope==='anniv'?'纪念日':scope==='event'?'私人日程':'全部类型'}}<image class="sm" src="/assets/i/down.svg"/></view>
+    </picker>
+  </view>
+  <view class="box inset" wx:if="{{agenda.length}}">
+    <view wx:for="{{agenda}}" wx:key="id" class="line row" bindtap="go" data-route="day" data-id="{{item.id}}">
+      <image class="medium" src="/assets/i/{{item.personal?'plan':'date'}}.svg"/>
+      <view class="grow">
+        <view class="strong">{{item.title}}</view>
+        <view class="small">{{selected||item.next}} · {{item.personal?'私人':'纪念日'}}</view>
+        <view class="small" wx:if="{{item.notice!=='仅记录' && (!selected||selected===item.next)}}">{{item.notice}}</view>
+      </view>
+      <text class="small right limit" wx:if="{{!selected || selected===item.next}}">{{item.when}}</text>
+    </view>
+  </view>
+  <view wx:else class="empty">{{selected?'这一天还没有安排':'把重要的日子记在这里'}}</view>
+</block>
+
+<block wx:if="{{route==='date'}}">
+  <view wx:if="{{!focus}}" class="toggle row">
+    <view class="grow {{form.kind==='anniv'?'picked':''}}" data-k="kind" data-v="anniv" bindtap="field">共享纪念日</view>
+    <view class="grow {{form.kind==='event'?'picked':''}}" data-k="kind" data-v="event" bindtap="field">私人日程</view>
+  </view>
+  <view class="hint">{{form.kind==='event'?'只有自己可见，不会出现在另一半的日历里。':'绑定后双方可见，提醒时间各自设置。'}}</view>
+  <view class="label">{{form.kind==='event'?'日程':'纪念日'}}名称</view>
+  <input class="field" value="{{form.title}}" placeholder="{{form.kind==='event'?'例如，参加婚礼':'例如，在一起的日子'}}" maxlength="60" data-k="title" bindinput="field"/>
+  <view wx:if="{{form.kind==='anniv'}}" class="line row between">
+    <text>设为恋爱起始日</text><switch checked="{{form.love}}" color="#ec6842" data-k="love" bindchange="field"/>
+  </view>
+  <view class="label">选择原始公历日期</view>
+  <picker mode="date" value="{{form.date}}" data-k="date" start="1901-02-19" end="2100-12-31" bindchange="field">
+    <view class="field row between"><text>{{form.date}}</text><text class="small">农历{{form.lunar}}</text><image class="icon" src="/assets/i/calendar.svg"/></view>
+  </picker>
+  <view class="row gap">
+    <view class="pill grow {{form.calendar==='solar'?'selected':''}}" data-k="calendar" data-v="solar" bindtap="field">按公历</view>
+    <view class="pill grow {{form.calendar==='lunar'?'selected':''}}" data-k="calendar" data-v="lunar" bindtap="field">按农历</view>
+  </view>
+  <view class="label">重复</view>
+  <view class="options row">
+    <block wx:for="{{repeats}}" wx:key="*this">
+      <view wx:if="{{form.calendar!=='lunar'||item==='year'||item==='none'}}" class="pill {{form.repeat===item?'selected':''}}" data-k="repeat" data-v="{{item}}" bindtap="field">{{repeatLabels[index]}}</view>
+    </block>
+  </view>
+  <view wx:if="{{form.calendar==='lunar'}}" class="hint">按所选日期对应的农历月日计算。没有对应闰月时用普通月份，小月取廿九。</view>
+  <block wx:if="{{form.kind==='event'}}">
+    <view class="label">关联亲友</view>
+    <input class="field" placeholder="选填，按此姓名查礼金往来" value="{{form.person}}" data-k="person" maxlength="30" bindinput="field"/>
+    <view class="label">备注</view>
+    <textarea class="area short" value="{{form.note}}" placeholder="地点或要准备的事" maxlength="300" data-k="note" bindinput="field"/>
+  </block>
+  <button class="primary submit" bindtap="save">保存并设置提醒</button>
+</block>
+
+<block wx:if="{{route==='day'}}">
+  <block wx:if="{{event}}">
+    <view class="box day-info pad">
+      <image class="big-art" src="/assets/i/{{event.personal?'plan':'date'}}.svg"/>
+      <view class="small">{{event.personal?'私人日程':'共享纪念日'}} · {{event.repeatName}}</view>
+      <view class="heading">{{event.title}}</view>
+      <view class="time-left">{{event.when}}</view>
+      <view>{{event.next}} {{event.calendar==='lunar'?' · 农历'+event.lunar:''}}</view>
+      <view class="small" wx:if="{{event.date!==event.next}}">起始日期 {{event.date}}</view>
+      <view class="small" wx:if="{{!event.personal && event.elapsed>0}}">至今已过 {{event.elapsed}} 天</view>
+      <view class="body-note" wx:if="{{event.note}}">{{event.note}}</view>
+    </view>
+    <view class="row gap submit">
+      <button class="soft grow" data-route="date" data-id="{{event.id}}" bindtap="go">编辑</button>
+      <button wx:if="{{event.personal}}" class="soft grow" bindtap="complete">{{event.completed?'重新打开':event.repeat==='none'?'标为完成':'完成本次'}}</button>
+    </view>
+    <view wx:if="{{event.personal && event.person}}" class="box pad submit">
+      <view class="strong">{{event.person}} · 人情往来</view>
+      <view class="row gap submit">
+        <button class="soft grow" bindtap="history">查历史</button>
+        <button class="primary grow" data-route="gift" data-kind="linked" bindtap="go">记一笔</button>
+      </view>
+    </view>
+    <block wx:if="{{!event.completed}}">
+      <view class="section"><text class="section-title">我的提醒</text></view>
+      <view class="box pad">
+        <view class="row between">
+          <text class="strong">{{event.notice}}</text>
+          <picker mode="time" value="{{event.time}}" bindchange="preference" disabled="{{event.active}}">
+            <view class="time-pick row">{{event.time}}<image class="sm" src="/assets/i/down.svg"/></view>
+          </picker>
+        </view>
+        <view class="row options">
+          <view wx:for="{{leads}}" wx:key="*this" class="pill {{event.lead===item?'selected':''}}" data-lead="{{item}}" bindtap="preference">{{leadLabels[index]}}</view>
+        </view>
+        <view class="hint">{{event.active?'微信提醒 '+event.noticeTime:'计划时间 '+event.remindText}}（北京时间）</view>
+        <view class="hint" wx:if="{{event.previousNotice}}">{{event.previousNotice}}</view>
+        <button wx:if="{{event.active}}" class="soft submit" disabled="{{busy}}" bindtap="cancelNotice">取消微信提醒</button>
+        <block wx:elif="{{templateReady}}">
+          <button class="primary submit" disabled="{{busy}}" bindtap="subscribe">订阅本次微信提醒</button>
+          <view class="hint">仅提醒这一次。{{event.personal?'微信中只显示“私人日程”，点开后在本机查看详情。':'双方分别订阅。'}}{{event.repeat!=='none'?'下次需重新订阅。':''}}</view>
+        </block>
+        <view wx:else class="hint">{{reminderHint}}</view>
+        <view wx:if="{{event.active && !templateReady}}" class="alert">原计划仍保留，微信送达暂时无法确认。{{reminderHint}}</view>
+        <button class="soft submit" bindtap="phoneCalendar" disabled="{{busy}}">加入手机日历</button>
+        <view class="hint">系统日历独立保存，改期或取消需在日历中调整。农历及部分月末日期只添加本次。</view>
+      </view>
+    </block>
+    <button class="danger" bindtap="discard">删除这个日子</button>
+  </block>
+  <view wx:else class="empty">这条记录已移除</view>
+</block>

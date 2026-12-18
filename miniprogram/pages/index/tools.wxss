@@ -1,0 +1,150 @@
+.tool-group .section{min-height:38px;margin:17px 0 8px}
+.tool-group .section-title{font-size:17px}
+.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.tool-card{justify-content:flex-start;min-height:82px;border-radius:17px;gap:10px;padding:10px 6px 10px 14px;box-shadow:inset 0 0 0 1px rgba(105,72,26,.045)}
+.tone-peach{background:#ffe9d8}
+.tone-mint{background:#e6f1dd}
+.tone-honey{background:#fff0ca}
+.tone-blue{background:#e3eef8}
+.tone-rose{background:#ffe5df}
+.tone-lilac{background:#ebe7f9}
+.tone-sand{background:#f8ebd4}
+.tone-aqua{background:#dff2ed}
+.tool-art{width:41px;height:41px}
+.tool-card .tool-art{flex:none}
+.tool-title{font-weight:600;font-size:14px;line-height:1.55;white-space:nowrap}
+.photo-canvas{position:fixed;left:-100px;top:0;pointer-events:none;width:1px;height:1px}
+.photo-choose{flex-direction:column;min-height:189px;margin-top:12px;gap:6px;border:1px dashed #e9b597;border-radius:18px;background:#fff6ea}
+.photo-choose .strong{color:#bd4922;font-size:17px}
+.photo-choose .tool-art{height:54px;width:54px;margin-bottom:5px}
+.editor-top{min-height:46px;margin:3px 0 6px}
+.editor-top .strong{font-size:16px}
+.photo-list{flex-wrap:wrap;gap:8px}
+.photo-list .line.file-cell{position:relative;border:2px solid #fff;border-radius:12px;width:51px;height:51px;padding:0;min-height:0;overflow:hidden;background:#ede5d8}
+.photo-list .line.focused{border-color:#ed653f;box-shadow:0 0 0 1px #ec754c}
+.file-cell image{width:100%;height:100%}
+.file-no{background:#342b219e;color:white;position:absolute;bottom:0;left:0;border-radius:0 7px 0 0;min-width:18px;line-height:17px;text-align:center;font-size:11px}
+.focused .file-no{background:#db562e}
+.file-controls{min-height:44px}
+.file-controls .strong{color:#5d3827;font-size:14px}
+.file-op{height:44px;font-size:14px;color:#965137;min-width:48px}
+.file-op.dim{color:#aea394}
+.file-op:last-child{justify-content:flex-end}
+.work-surface,.compare{background:#f1eae1;border-radius:17px;padding:11px;min-height:182px;overflow:hidden}
+.compare{position:relative;padding:0;background:#efe8e0}
+.compare-image{width:100%;height:202px}
+.proof-label,.compare-toggle{position:absolute;border-radius:11px;background:#362925b8;color:white;font-size:12px;line-height:24px;padding:1px 10px}
+.proof-label{top:10px;left:10px}
+.compare-toggle{bottom:9px;right:9px;min-height:36px;font-size:13px;border:1px solid #fffbf052}
+.compare-metrics{min-height:42px;margin:2px 0}
+.compare-metrics .strong{font-size:16px;color:#b84d2c}
+.edit-panel{padding:14px;margin-top:9px}
+.edit-panel slider{margin:6px 2px 0}
+.edit-panel .options{margin:10px 0}
+.edit-panel .options:first-child{margin-top:0}
+.edit-panel .options:last-child{margin-bottom:0}
+.edit-panel .pill{background:#fcfaf6;min-height:38px;font-size:13px}
+.edit-panel .pill.selected{background:#ffeadc}
+.edit-panel .hint{margin:6px 0 0}
+.number-box{border-radius:11px;background:#fff6ec;padding:3px 10px;gap:6px;border:1px solid #f1e1d6}
+.number-box input{width:59px;text-align:right;color:#bd4922;font-weight:650}
+.color-row{padding:6px 2px 2px 0}
+.proof-frame{position:relative;overflow:hidden;background:white;flex:none}
+.proof-frame image{position:absolute}
+.paper-sheet,.paper-preview{box-shadow:0 2px 10px #49321b1a}
+.format-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.size-card{padding:8px 1px;background:white;border-radius:13px;border:1px solid #eee4da;text-align:center;font-size:14px}
+.checked-size{border-color:#ef977c;background:#ffede1;color:#b3492b}
+.checked-size .small{color:#af4a26}
+.preset-title{margin-top:5px}
+.preset-title .current-size{font-weight:650}
+.aspect-lock{min-height:42px;margin-bottom:7px;font-size:14px}
+.name-line{margin:12px 0 4px}
+.tool-actions{position:fixed;z-index:41;bottom:0;right:0;left:0;background:#fffdf9;border-top:1px solid #f0e9e1;padding:10px 4.3vw}
+.tool-actions>.row{max-width:496px;margin:auto}
+.action-space{height:67px}
+.photo-result{width:100%;height:54vw;max-height:315px;border-radius:14px;background:#f9f5ee;margin-bottom:13px}
+.result-item+.result-item{margin-top:12px}
+.swatch{width:32px;height:32px;border-radius:50%;border:1px solid #e3d8cd}
+.swatch-on{box-shadow:0 0 0 2px white,0 0 0 4px #eb633c}
+.stitch-preview{position:relative;margin:0 auto;overflow:hidden}
+.stitch-preview image{position:absolute}
+.side-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card-slot{padding:11px 10px 3px;text-align:center;font-size:14px}
+.card-slot .link{font-size:13px}
+.card-slot .drop-zone{flex-direction:column;height:107px;border:1px dashed #edc9a9;background:#fff8ed;border-radius:12px;margin:10px 0;gap:8px;color:#a1572c}
+.card-face{width:100%;height:79px;margin:9px auto 0}
+.paper-preview{position:relative;margin:7px auto 0;width:180px;height:255px;background:white}
+.paper-side{position:absolute;left:29.619%;width:40.762%;height:18.175%;top:13.468%}
+.paper-side+.paper-side{top:36.7%}
+.paper-side image,.paper-empty{height:100%;width:100%}
+.paper-empty{border-radius:4px;border:1px dashed #e4d4c2;background:#f9f5ef;color:#948372;font-size:11px}
+.crop-wrap{padding:19px 0;background:#3c342e;border-radius:16px;overflow:hidden}
+.crop-stage,.crop-dot,.crop-source,.crop-wrap{touch-action:none;user-select:none}
+.crop-stage{position:relative}
+.crop-source,.crop-clip,.crop-dot,.crop-edge{position:absolute}
+.crop-source{pointer-events:none}
+.crop-clip{left:0;top:0;right:0;bottom:0;overflow:hidden}
+.crop-mask{position:absolute;box-shadow:0 0 0 600px #150d0877}
+.crop-edge{transform-origin:0 0;background:#fff;height:2px;box-shadow:0 0 2px #362519}
+.crop-dot{height:40px;width:40px;margin:-20px;z-index:3}
+.knob{width:16px;height:16px;border-radius:50%;background:#ef643d;border:2px solid white;box-shadow:0 1px 4px #321b1277}
+.app .crop-ratios .pill{font-size:13px}
+.crop-thirds{position:absolute;left:33.33%;top:0;height:100%;width:33.33%;border-left:1px solid #fff9;border-right:1px solid #fff9}
+.crop-thirds.across{left:0;top:33.33%;height:33.33%;width:100%;border:0;border-top:1px solid #fff9;border-bottom:1px solid #fff9}
+.crop-zoom{margin:7px 0 5px;min-height:44px}
+.zoom-readout{width:83px;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.crop-zoom slider{margin:0 8px}
+.zoom-step{font-size:21px;height:44px;width:44px;color:#bd4922;font-weight:600}
+.zoom-step.dim{color:#baa99b}
+.crop-summary{margin:4px 0 10px;min-height:48px}
+.crop-ratios.options{margin:10px 0}
+.compact .zoom-readout{font-size:13px;width:73px}
+.compact .crop-zoom slider{margin:0 4px}
+.compact .tool-grid{gap:9px}
+.compact .tool-title{font-size:13px}
+.compact .tool-card{min-height:70px;border-radius:15px;gap:7px;padding:9px 4px 9px 10px}
+.compact .tool-art{width:35px;height:35px}
+.compact .photo-list{gap:6px}
+.compact .photo-list .line.file-cell{width:46px;height:46px}
+.compact .edit-panel{padding:11px}
+.compact .editor-top{margin-top:0}
+.compact .compare-image{height:166px}
+.compact .compare{min-height:166px}
+.compact .format-grid{gap:5px}
+.compact .size-card .small{font-size:11px}
+.compact .paper-preview{height:215px;width:152px}
+.compact .card-slot{font-size:13px;padding:10px 8px 3px}
+@media(max-width:330px){
+  .compact .tool-title{font-size:12px}
+  .compact .tool-group .section{margin-top:9px}
+  .compact .tool-card{padding-left:8px;gap:6px}
+  .compact .tool-art{width:32px;height:32px}
+  .compact .crop-ratios{gap:3px}
+  .app.compact .crop-ratios .pill,.compact .edit-panel .pill{font-size:12px}
+  .compact .card-face{height:64px}
+  .compact .card-slot .drop-zone{height:88px}
+  .compact .size-card .small{font-size:10px}
+  .compact .size-card{font-size:13px}
+  .compact .file-op{font-size:13px}
+  .compact .swatch{width:28px;height:28px}
+}
+.size-fields .label{margin:10px 0 5px}
+.size-fields .field{height:42px;margin-bottom:7px}
+.scale-slider{margin:0 8px}
+.scale-presets.options{margin:3px 0}
+.aspect-lock{margin-bottom:0}
+.compare-metrics .size-warning{font-size:14px;color:#bc3820}
+@media(max-height:720px){
+  .tool-card{min-height:70px}
+  .tool-group .section{margin-top:9px}
+  .work-surface{min-height:156px}
+  .compact .editor-top{min-height:43px}
+  .compact .compare-image{height:144px}
+  .compact .compare{min-height:144px}
+  .compact .compare-metrics{margin:0;min-height:36px}
+  .compact .edit-panel{margin-top:5px}
+  .compact .card-slot .drop-zone{height:72px}
+  .compact .paper-preview{width:129px;height:182px}
+  .compact .name-line{height:42px;margin:6px 0 0}
+}

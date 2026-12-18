@@ -1,0 +1,134 @@
+<block wx:if="{{route==='us'}}">
+  <view class="row profile-head" bindtap="go" data-route="profile" hover-class="pressed">
+    <image class="portrait" mode="aspectFill" src="{{me.photo||'/assets/i/logo.svg'}}"/>
+    <view class="grow"><view class="life-title ellipsis">{{me.name||'我的日子'}}</view><view class="life-sub">{{me.alias?'称呼 · '+me.alias:'编辑个人信息'}}</view></view>
+    <image class="sm" src="/assets/i/arrow.svg"/>
+  </view>
+  <view class="section"><text class="section-title">两人空间</text></view>
+  <view class="box inset prefs-list">
+    <view class="line row" data-route="love" bindtap="go" hover-class="pressed"><image class="icon" src="/assets/i/hearton.svg"/><text class="grow">恋爱起始日</text><text class="small ellipsis">{{loveDate||'去设置'}}</text><image class="sm" src="/assets/i/arrow.svg"/></view>
+    <view class="line row" data-route="space" bindtap="go" hover-class="pressed"><image class="icon" src="/assets/i/pair.svg"/><text class="grow">绑定与同步</text><text class="small ellipsis">{{paired?(me.partner||'已绑定')+' · '+syncText:syncText}}</text><image class="sm" src="/assets/i/arrow.svg"/></view>
+  </view>
+  <view class="section"><text class="section-title">我的数据</text></view>
+  <view class="box inset prefs-list">
+    <view class="line row" data-route="backup" bindtap="go" hover-class="pressed"><image class="icon" src="/assets/i/save.svg"/><text class="grow">备份与恢复</text><image class="sm" src="/assets/i/arrow.svg"/></view>
+    <view class="line row" data-route="trash" bindtap="go" hover-class="pressed"><image class="icon" src="/assets/i/bin.svg"/><text class="grow">回收站</text><image class="sm" src="/assets/i/arrow.svg"/></view>
+    <view class="line row" data-route="storage" bindtap="go" hover-class="pressed"><image class="icon" src="/assets/i/book.svg"/><text class="grow">存储空间</text><image class="sm" src="/assets/i/arrow.svg"/></view>
+  </view>
+  <view class="box inset prefs-list submit">
+    <view class="line row" data-route="settings" bindtap="go" hover-class="pressed"><image class="icon" src="/assets/i/gear.svg"/><text class="grow">偏好设置</text><image class="sm" src="/assets/i/arrow.svg"/></view>
+    <view class="line row" data-route="about" bindtap="go" hover-class="pressed"><image class="icon" src="/assets/i/info.svg"/><text class="grow">关于日子里</text><text class="small ellipsis">v1.1</text><image class="sm" src="/assets/i/arrow.svg"/></view>
+  </view>
+  <view class="hint">人情往来和私人日程只保存在本机。换机前请先备份。</view>
+</block>
+<block wx:if="{{route==='profile'}}">
+  <view class="center profile-edit" bindtap="chooseImage">
+    <image class="portrait large" mode="aspectFill" src="{{form.photo||'/assets/i/logo.svg'}}"/>
+    <view class="link">更换头像</view>
+  </view>
+  <view wx:if="{{form.photo}}" class="center link" bindtap="clearImage">移除头像</view>
+  <view class="label">昵称</view>
+  <input class="field" placeholder="显示在我的页面" maxlength="18" value="{{form.name}}" data-k="name" bindinput="field"/>
+  <view class="label">我的称呼</view>
+  <input class="field" placeholder="默认显示「我」" maxlength="12" value="{{form.alias}}" data-k="alias" bindinput="field"/>
+  <view class="label">另一半的称呼</view>
+  <input class="field" placeholder="默认显示「对方」" maxlength="12" value="{{form.partner}}" data-k="partner" bindinput="field"/>
+  <view class="hint">称呼用于区分谁点的菜。个人资料仅在本机显示。</view>
+  <button class="primary submit" bindtap="saveAccount" disabled="{{busy}}">保存资料</button>
+</block>
+<block wx:if="{{route==='settings'}}">
+  <view class="section"><text class="section-title">日常偏好</text></view>
+  <view class="box inset prefs-list">
+    <picker range="{{dietLabels}}" value="{{form.dietIndex}}" data-k="dietIndex" bindchange="field">
+      <view class="line row"><text class="grow">默认饮食类型</text><text>{{dietLabels[form.dietIndex]}}</text><image class="sm" src="/assets/i/down.svg"/></view>
+    </picker>
+    <picker mode="time" value="{{form.time}}" data-k="time" bindchange="field">
+      <view class="line row"><text class="grow">默认提醒时间</text><text>{{form.time}}</text><image class="sm" src="/assets/i/down.svg"/></view>
+    </picker>
+    <view wx:if="{{cloud}}" class="line row" data-route="space" bindtap="go" hover-class="pressed"><image class="icon" src="/assets/i/calendar.svg"/><text class="grow">微信消息提醒</text><text class="small ellipsis">{{templateReady?'可订阅':'待配置'}}</text><image class="sm" src="/assets/i/arrow.svg"/></view>
+  </view>
+  <view class="hint">提醒时间只用于新建的日程和纪念日。{{templateReady?'请在每条记录里单独订阅微信提醒。':'可在日子详情里加入手机日历。'}}</view>
+  <view class="section"><text class="section-title">首页快捷入口</text></view>
+  <view class="box inset prefs-list">
+    <picker wx:for="{{form.quick}}" wx:key="route" range="{{quickNames}}" value="{{item.index}}" data-i="{{index}}" bindchange="quickChange">
+      <view class="line row"><text class="small">{{index+1}}</text><image class="medium" src="/assets/i/{{item.icon}}.svg"/><text class="grow">{{item.label}}</text><image class="sm" src="/assets/i/down.svg"/></view>
+    </picker>
+  </view>
+  <view class="hint">按从左到右的顺序排列。选择已有入口时会交换位置。</view>
+  <button class="primary submit" bindtap="saveAccount">保存偏好</button>
+</block>
+<block wx:if="{{route==='storage'}}">
+  <view class="box inset">
+    <view class="line row between">本机记录<text>{{dataSize}}</text></view>
+    <view wx:if="{{!preview}}" class="line row between">本机照片<text>{{photoSize}}</text></view>
+    <view class="line row between">工具临时文件<text>{{tempSize}}</text></view>
+  </view>
+  <view class="hint">{{preview?'预览中照片计入本机记录。':''}}退出工具时会清理临时文件。已经另存的文件由你保管。</view>
+  <button class="soft submit" bindtap="clearTemp">清理临时缓存</button>
+</block>
+<block wx:if="{{route==='about'}}">
+  <view class="center profile-edit"><image class="big-art" src="/assets/i/logo.svg"/><view class="heading">日子里</view><text class="small">版本 1.1</text></view>
+  <view class="box pad">
+    <view class="strong">使用说明</view><view class="body-note">在厨房点菜，按菜单生成购物清单。买完可以入库，记做饭时按实际用量扣减。生活里可添加纪念日和私人日程，或查看人情往来。</view>
+    <view class="label">数据隐私</view><view class="body-note">人情往来、私人日程和个人偏好只在本机管理。绑定后两人共享厨房和纪念日。工具在本地处理图片，不会将文件放入备份或同步给另一半。请妥善保管导出的文件。</view>
+    <view class="label">更新记录 · 1.1</view><view class="body-note">新增生活与工具入口、图片处理、身份证排版、个人资料与偏好设置。</view>
+  </view>
+</block>
+<block wx:if="{{route==='space'}}">
+  <view class="box pad">
+    <view class="heading">{{paired?'已绑定两人空间':connected?'邀请另一半':cloud?'检查云端连接':'本机模式'}}</view>
+    <view class="body-note">两个人共享食谱、点菜、购物清单、冰箱、做饭记录（含照片和备注）和纪念日。人情往来和私人日程各自管理。</view>
+    <view class="hint" wx:if="{{former}}">当前仍能查看旧空间的本机记录。再次绑定会将此前的共享内容归档，请先导出。</view>
+    <view class="hint" wx:if="{{!cloud}}">{{preview?'浏览器预览保存在当前浏览器，绑定和订阅要在微信中操作。':'当前记录保存在本机。请先在电脑上完成小程序注册和云开发配置。'}}</view>
+    <view wx:elif="{{!connected}}" class="hint">连接成功后即可管理绑定。{{paired?'尚有 '+pending+' 条待同步。':''}}</view>
+    <block wx:elif="{{!paired}}">
+      <button bindtap="invite" class="primary submit" disabled="{{busy}}">{{inviteCode?'重新生成邀请码':'生成邀请码'}}</button>
+      <view wx:if="{{inviteCode}}" class="invite-box">
+        <text class="code" user-select="true">{{inviteCode}}</text>
+        <view class="link center" bindtap="copyInvite">复制邀请码</view>
+        <view class="small">北京时间 {{inviteUntil}} 前有效，仅发给另一半</view>
+      </view>
+      <view class="label">或输入对方的邀请码</view>
+      <input class="field" maxlength="8" placeholder="8 位字母或数字" value="{{code}}" data-key="code" bindinput="search"/>
+      <button class="soft" disabled="{{busy}}" bindtap="join">确认绑定</button>
+    </block>
+    <view wx:else class="hint">待同步 {{pending}} 条 · {{syncText}}</view>
+  </view>
+  <view class="section"><text class="section-title">接入状态</text></view>
+  <view class="box pad">
+    <view class="row between">
+      <text class="strong">微信云开发</text>
+      <text class="small {{connected?'link-ok':''}}">{{connected?'已连接':cloud?syncText:'仅本机'}}</text>
+    </view>
+    <view class="row between status-next">
+      <text class="strong">微信消息提醒</text>
+      <text class="small {{templateReady?'link-ok':''}}">{{templateReady?'可以订阅':cloud?'待检查':'未接入'}}</text>
+    </view>
+    <view class="hint">{{reminderHint}}</view>
+    <button wx:if="{{cloud}}" class="soft submit" disabled="{{busy || syncText==='同步中'}}" bindtap="refresh">{{syncText==='同步中'?'正在刷新…':'刷新同步状态'}}</button>
+  </view>
+  <button wx:if="{{connected && paired}}" class="danger" disabled="{{busy}}" bindtap="leave">解除绑定</button>
+</block>
+<block wx:if="{{route==='backup'}}">
+  <view class="box pad">
+    <view class="heading">保存一份完整记录</view>
+    <view class="body-note">本机共有 {{count}} 条记录{{archives?'，另有 '+archives+' 份旧空间归档':''}}，包含你可见的共享内容、个人记录和回收站。备份不包含微信授权。</view>
+    <view class="alert">备份未加密，含私人信息。{{preview?'请保存在自己的设备上。':'建议发给自己的文件传输助手，并确认文件已送达。'}}</view>
+    <button class="primary submit" bindtap="download" disabled="{{busy}}">导出完整备份</button>
+    <view class="center"><button class="link" bindtap="download" data-type="txt" disabled="{{busy}}">{{preview?'导出 TXT 备份':'发送失败？改用 TXT 备份'}}</button></view>
+  </view>
+  <view class="box pad submit">
+    <view class="strong">换机恢复</view>
+    <view class="body-note">{{preview?'选择日子里导出的':'从微信聊天中选择'}} JSON 或 TXT 备份。确认后合并，同一条记录保留较新版本。</view>
+    <button class="soft submit" bindtap="importData" disabled="{{busy}}">从备份恢复</button>
+  </view>
+</block>
+<block wx:if="{{route==='trash'}}">
+  <view class="box inset">
+    <view class="line row" wx:for="{{trash}}" wx:key="id">
+      <view class="grow"><view class="strong">{{item.title}}</view><view class="small">{{item.kind}} · {{item.date}}</view></view>
+      <view class="link" data-id="{{item.id}}" bindtap="revive">恢复</view>
+    </view>
+    <view wx:if="{{!trash.length}}" class="empty">回收站是空的</view>
+  </view>
+</block>

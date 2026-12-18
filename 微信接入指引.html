@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>日子里 · 微信接入指引</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fcf9f4;color:#382b21;font:15px/1.72 "PingFang SC","MiSans","Microsoft YaHei",sans-serif}
+main{max-width:1050px;margin:auto;padding:24px 32px 50px}
+button,a,input{font:inherit;cursor:pointer}
+button{border:none;background:none;color:inherit}
+a{color:#ad411d;text-decoration:underline;text-underline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #b85328;outline-offset:3px}
+header,.brand,footer,.bar,nav button{display:flex;align-items:center}
+header,footer,.bar{justify-content:space-between;gap:10px}
+.brand{gap:9px;font-size:20px;font-weight:700}
+.brand img{width:32px}
+header>a{font-size:14px}
+.hero{background:linear-gradient(90deg,#fff0c9 0%,#fff0c9 47%,#fff0c900 73%),url("miniprogram/assets/home.jpg") no-repeat right 46% /auto 138%,#fff0c9;border-radius:24px;padding:31px 34px 34px;margin:20px 0 25px}
+h1,h2,p{margin:0}
+h1{font-size:31px;letter-spacing:.02em;line-height:1.4}
+.hero p{margin:6px 0 16px;color:#715337}
+.progress{display:flex;gap:13px;align-items:center;font-size:13px;color:#694d35;font-weight:600}
+.track{height:7px;background:#fff9e8;width:min(38%,300px);border-radius:5px}
+#fill{background:#e65b32;height:100%;border-radius:inherit}
+.layout{display:grid;grid-template-columns:232px minmax(0,1fr);align-items:start;gap:26px}
+nav{display:grid;gap:5px}
+nav button{gap:12px;font-weight:600;padding:12px 13px;text-align:left;border-radius:15px}
+nav i{display:grid;place-items:center;font-size:13px;font-style:normal;color:#785f48;width:30px;height:30px;border-radius:50%;background:#f3ecdf}
+nav button:hover{background:#f9efe4}
+nav button[aria-current]{background:#ffeadc;color:#a64221}
+nav button[aria-current] i{background:#df5934;color:white}
+nav button.done i{background:#d9e9d0;color:#346033}
+aside p,small{font-size:13px;color:#766658}
+aside p{margin:17px 14px;line-height:1.7}
+article{background:white;border:1px solid #efe6da;border-radius:22px;padding:26px 30px 22px;box-shadow:0 4px 14px #78541d04}
+h2{font-size:23px;line-height:1.48}
+.bar img{width:45px;height:45px}
+.subtitle{color:#805d40;font-size:14px;margin-bottom:3px}
+.task{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid #f3eee6}
+.task:first-of-type{margin-top:7px}
+.task input{margin:4px 0 0;width:19px;height:19px;accent-color:#50784c}
+label{font-weight:600;cursor:pointer;font-size:16px}
+.task p{margin-top:4px;color:#675445;overflow-wrap:anywhere}
+input:checked+div label{color:#416641}
+code{font:14px/1.6 ui-monospace,Consolas,monospace;color:#734423;overflow-wrap:anywhere;background:#faf2e7;padding:2px 5px;border-radius:5px}
+.point{padding:12px 16px;border-radius:14px;background:#ebf3e5;color:#3c5a36;font-size:14px;margin-top:18px;overflow-wrap:anywhere}
+.point b{display:block;margin-bottom:1px}
+footer{margin-top:19px}
+footer button{font-size:15px;min-height:45px;padding:0 17px;border-radius:14px;color:#82553b;font-weight:600}
+#next{color:white;background:#d94f27}
+#next:hover{background:#bb421e}
+#prev:disabled{color:#a79a8e;cursor:default}
+small{display:block;margin:16px 0 0}
+small a{margin-right:14px}
+[hidden]{display:none!important}
+@media(max-width:770px){
+main{padding:16px 14px 35px}
+.layout{grid-template-columns:minmax(0,1fr);gap:14px}
+.layout>*{min-width:0}
+nav{display:flex;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}
+nav button{flex:none;padding:7px 11px;gap:7px;font-size:14px}
+nav i{width:24px;height:24px}
+.hero{padding:22px 18px;margin:14px 0 18px;background-size:auto,auto 100%;background-image:linear-gradient(90deg,#fff0c9 0%,#fff0c9 51%,#fff0c900 93%),url("miniprogram/assets/home.jpg")}
+.hero p{font-size:13px;max-width:60%;margin-bottom:9px}
+.progress{gap:8px;font-size:12px}
+.track{width:19%}
+h1{font-size:24px}
+h2{font-size:20px}
+aside p{margin:7px 3px 0;font-size:12px}
+article{padding:18px 17px}
+.task{gap:7px;padding:14px 0}
+.bar img{width:36px;height:36px}
+footer button{padding:0 11px;font-size:14px}
+}
+</style></head>
+<body>
+<main>
+<header><span class="brand"><img src="miniprogram/assets/i/logo.svg" alt="">日子里</span><a href="预览.html" target="_blank" rel="noopener">查看本机预览 ↗</a></header>
+<div class="hero"><h1>微信接入指引</h1><p>从接口测试号到两个人的体验版，按顺序完成这 6 步。</p>
+<div class="progress"><div class="track"><div id="fill"></div></div><span id="counter" aria-live="polite"></span></div></div>
+<div class="layout">
+<aside><nav aria-label="接入步骤"></nav><p id="storage">勾选只记录你的操作进度，保存在本机浏览器。实际接入状态请在微信中查看。</p></aside>
+<div>
+<article>
+<section data-icon="logo" data-name="注册小程序">
+<h2>注册自己的小程序账号</h2>
+<div class="task"><div><label>先备份测试号里的数据</label><p>如果已经记了礼金、日程或菜谱，先在对应设备的「我的 → 备份与恢复」导出完整备份。换 AppID 后，原来的本机记录不会自动跟过去。文件包含私人资料，双方各自保管。</p></div></div>
+<div class="task"><div><label>在微信公众平台注册</label><p>电脑打开 <a href="https://mp.weixin.qq.com/" target="_blank" rel="noopener">微信公众平台 ↗</a>，选择「立即注册 → 小程序」。用本人可收信的邮箱注册并完成验证。按实际情况选择个人主体，用本人微信扫码，按页面要求完成管理员验证。</p></div></div>
+<div class="task"><div><label>拿到正式的小程序 AppID</label><p>登录刚注册的小程序后台，进入「开发管理 → 开发设置」，找到「开发者 ID」里的 AppID。复制以 <code>wx</code> 开头的 18 位标识。无需复制或发送 AppSecret。</p></div></div>
+<div class="point"><b>怎么确认找对了账号？</b>当前工程的接口测试号只用于预览。你要复制的是新注册的小程序 AppID。注册账号后仍可以先用体验版。</div>
+</section>
+<section data-icon="upload" data-name="开通云开发" hidden>
+<h2>切换账号，创建云环境</h2>
+<div class="task"><div><label>第一次运行配置向导</label><p>在电脑项目文件夹里双击 <b>微信接入配置.cmd</b>。粘贴新 AppID，环境 ID 直接回车跳过。核对摘要后输入 <code>Y</code> 并回车。向导会备份原配置。</p></div></div>
+<div class="task"><div><label>在微信开发者工具中重新打开项目</label><p>关闭原项目窗口，再用管理员微信登录开发者工具，导入含 <code>project.config.json</code> 的「个人小程序」文件夹。在「详情 → 基本信息」核对 AppID 已变更，账号名称不再显示“接口测试号”。</p></div></div>
+<div class="task"><div><label>从顶部「云开发」进入控制台</label><p>按提示开通或选择这个小程序专用的环境。使用支持微信云调用、文档型数据库和 Node.js 云函数的环境。看到收费页面时，先看套餐、有效期、续费方式和用量。确认适合自己再开通。</p></div></div>
+<div class="point"><b>复制环境 ID</b>进入环境概览或环境设置，复制「环境 ID」。环境名称和 AppID 都不能替代它。可以先看 <a href="https://docs.cloudbase.net/quick-start/frameworks/wechat-miniprogram" target="_blank" rel="noopener">云开发官方指引 ↗</a>。</div>
+</section>
+<section data-icon="save" data-name="配置数据存储" hidden>
+<h2>建好三个数据集合</h2>
+<div class="task"><div><label>为每个集合选「仅管理端可读写」</label><p>进入刚才的云环境，在「数据库 → 文档型数据库」中新建下面三个集合。每个都禁止小程序客户端直接读取和写入，所有共享数据经云函数校验身份后访问。<a href="https://docs.cloudbase.net/database/data-permission" target="_blank" rel="noopener">查看数据库权限说明 ↗</a></p></div></div>
+<div class="task"><div><label>逐个复制集合名称，保留空集合</label><p><code>together_meta</code>　配对关系、邀请码和定时检查<br><code>together_records</code>　共享厨房和纪念日<br><code>together_notices</code>　个人提醒计划与发送状态</p></div></div>
+<div class="task"><div><label>第二次运行「微信接入配置.cmd」</label><p>AppID 回车保留，填入环境 ID。还没拿到模板时先跳过模板，输入 <code>Y</code> 保存。回到微信开发者工具，右键 <code>cloudfunctions</code>，将「当前环境」设成相同的环境 ID。</p></div></div>
+<div class="point"><b>先用双人同步也可以</b>暂时找不到提醒模板时，直接看第 5 步，略过定时触发器。以后补好模板再部署一次。</div>
+</section>
+<section data-icon="plan" data-name="添加提醒模板" hidden>
+<h2>添加一次性订阅模板</h2>
+<div class="task"><div><label>从自己账号能用的模板里选</label><p>打开 <a href="https://mp.weixin.qq.com/" target="_blank" rel="noopener">微信公众平台 ↗</a>，进入「功能 → 订阅消息 → 公共模板库」，选择一次性订阅，搜索「日程提醒」或「事项提醒」。仅使用与实际服务类目相符的模板，按页面提示添加到「我的模板」。</p></div></div>
+<div class="task"><div><label>核对两个字段，再复制模板 ID</label><p>当前支持事项名称和提醒时间两项。在「我的模板」查看内容。例如名称是 <code>{{thing4.DATA}}</code>、时间是 <code>{{time5.DATA}}</code>，向导里就填 <code>thing4</code> 和 <code>time5</code>。也支持 <code>date</code> 加编号。以你实际的模板为准。</p></div></div>
+<div class="task"><div><label>第三次运行配置向导</label><p>回车保留 AppID 和环境 ID。粘贴模板 ID，再填两个字段，最后输入 <code>Y</code>。如果模板有其他必填项或只有不匹配的字段，请先跳过提醒，保留同步功能。</p></div></div>
+<div class="point"><b>每次提醒分别授权</b>你和另一半各自点击订阅。私人日程的消息只写“私人日程”，点开后在原手机查看详情。重复日程下一次要重新订阅。</div>
+</section>
+<section data-icon="pair" data-name="启用体验版" hidden>
+<h2>部署云函数，邀请另一半</h2>
+<div class="task"><div><label>上传云函数 together</label><p>在微信开发者工具确认 <code>cloudfunctions</code> 右侧是正确环境。展开后右键 <code>together</code>，选择「上传并部署 → 云端安装依赖」。等到提示成功。函数入口为 <code>index.main</code>，用支持 Node.js 18 或更新版本的运行时。</p></div></div>
+<div class="task"><div><label>已配置模板时，上传定时触发器</label><p>从微信开发者工具右键该函数，选择「上传触发器」。确认有 <code>togetherReminders</code>，每分钟运行一次，会消耗云端用量。等一两分钟，点「编译」，再看「我的 → 绑定与同步 → 接入状态」。<a href="https://docs.cloudbase.net/faq/knowledge/missing-wxcloudapitoken-error" target="_blank" rel="noopener">为什么从微信工具设置 ↗</a></p></div></div>
+<div class="task"><div><label>设置体验版，添加体验成员</label><p>开发者工具点「上传」，填版本号和说明。微信公众平台「版本管理」中找到开发版本，选择「设为体验版」。在「成员管理」添加女朋友为体验成员，请她按微信提示确认。两人用各自微信扫描同一张体验版二维码。</p></div></div>
+<div class="point"><b>体验权限和双人绑定分两步</b>成为体验成员后还需要在小程序里配对。这里只用体验版，不要点提交审核或正式发布。平台提示需补齐资料时按实际要求处理。</div>
+</section>
+<section data-icon="date" data-name="两台手机验证" hidden>
+<h2>确认共享正确，提醒能收到</h2>
+<div class="task"><div><label>在「我的 → 绑定与同步」完成配对</label><p>有旧备份时，先在各自手机的「我的 → 备份与恢复」导入自己的文件。两部手机都显示「微信云开发 · 已连接」后，一人点「生成邀请码」，另一人输入 8 位码，在 10 分钟内确认。双方核对「已绑定」「已同步」和待同步 0 条。</p></div></div>
+<div class="task"><div><label>用测试数据验证双向同步和隐私</label><p>首次绑定会带入双方已有的厨房内容、做饭照片和纪念日。你添加一项购物清单，另一半刷新后勾选，回到你的手机确认结果。再添加一条测试礼金和一条私人日程，核对另一半都看不到。</p></div></div>
+<div class="task"><div><label>关掉小程序，验证一次真实收信</label><p>在「生活」/g新建私人日程，把提醒设在北京时间 5 分钟后，跨午夜要选明天。保存后点「订阅本次微信提醒」，授权并核对「已安排微信提醒」。退出小程序，等微信服务通知，点开应回到日程详情。再试一次取消，核对没有多发。<a href="https://cloud.tencent.com/document/product/269/141118" target="_blank" rel="noopener">订阅消息说明 ↗</a></p></div></div>
+<div class="point"><b>遇到“待检查”时</b>先点「刷新同步状态」，按页面提示核对环境、模板和定时任务。如果没有合适的模板，仍可在日程里点「加入手机日历」。</div>
+</section>
+<footer><button id="prev">← 上一步</button><button id="next">下一步 →</button></footer>
+</article>
+<small><a href="docs/cloud.md" target="_blank" rel="noopener">配置细节与常见问题</a>你无需提供 AppSecret、密码或验证码。</small>
+</div></div></main>
+<script>
+const sections=Array.from(document.querySelectorAll('section')),nav=document.querySelector('nav')
+const byId=id=>document.getElementById(id),key='rizili.setup.v1',buttons=[]
+let saved={},index=0
+try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(_){}
+sections.forEach((s,i)=>{
+  const button=document.createElement('button')
+  button.innerHTML='<i>'+(i+1)+'</i>'+s.dataset.name
+  button.onclick=()=>openStep(i,true)
+  nav.append(button)
+  buttons.push(button)
+  const bar=document.createElement('div')
+  bar.className='bar'
+  bar.innerHTML='<div><p class="subtitle">第 '+(i+1)+' 步 / 共 '+sections.length+' 步</p></div><img src="miniprogram/assets/i/'+s.dataset.icon+'.svg" alt="">'
+  const heading=s.querySelector('h2')
+  heading.tabIndex=-1
+  bar.firstChild.append(heading)
+  s.prepend(bar)
+  s.querySelectorAll('.task').forEach((task,j)=>{
+    const cb=document.createElement('input')
+    cb.type='checkbox';cb.id='task-'+i+'-'+j
+    task.querySelector('label').htmlFor=cb.id
+    cb.checked=Array.isArray(saved.checked)&&saved.checked.includes(cb.id)
+    cb.onchange=update
+    task.prepend(cb)
+  })
+})
+function update(){
+  const checked=Array.from(document.querySelectorAll('input:checked'),e=>e.id)
+  const total=document.querySelectorAll('input').length
+  byId('fill').style.width=(checked.length/total*100)+'%'
+  byId('counter').textContent='已勾选 '+checked.length+' / '+total+' 项'
+  sections.forEach((s,i)=>{
+    const done=!s.querySelector('input:not(:checked)')
+    buttons[i].classList.toggle('done',done)
+    buttons[i].firstChild.textContent=done?'✓':i+1
+  })
+  try{localStorage.setItem(key,JSON.stringify({index,checked}))}
+  catch(_){byId('storage').textContent='浏览器不允许保存进度。你仍可在本页逐项核对。'}
+}
+function openStep(i,scroll){
+  index=i
+  sections.forEach((s,n)=>{
+    s.hidden=i!==n
+    if(i===n)buttons[n].setAttribute('aria-current','step')
+    else buttons[n].removeAttribute('aria-current')
+  })
+  byId('prev').disabled=i===0
+  byId('next').textContent=i===sections.length-1?'回到第一步':'下一步 →'
+  if(scroll){
+    nav.scrollLeft=buttons[i].offsetLeft-nav.offsetLeft-12
+    sections[i].querySelector('h2').focus({preventScroll:true})
+    window.scrollTo(0,0)
+  }
+  update()
+}
+byId('prev').onclick=()=>openStep(Math.max(0,index-1),true)
+byId('next').onclick=()=>openStep((index+1)%sections.length,true)
+openStep(Number.isInteger(saved.index)&&sections[saved.index]?saved.index:0,false)
+</script></body></html>

@@ -1,0 +1,50 @@
+.app .hero-content .roll{margin-top:5px}
+.hero-content .hero-sub{margin-top:2px}
+.diet-select{height:34px;font-weight:600;font-size:13px;gap:3px;color:#81512a;min-width:94px}
+.art.fridge,.art.pot{background:#e3f0dd}
+.art.date{background:#ffefd4}
+.life-hero,.profile-head{padding:17px;gap:14px;margin:9px 0 14px;border-radius:20px;background:linear-gradient(112deg,#ffefd4,#ffe1d1)}
+.life-heart{height:39px;width:39px}
+.life-title{font-size:18px;font-weight:700;color:#643418}
+.life-sub{font-size:13px;color:#946041;margin-top:3px}
+.life-links{margin:16px 0 18px}
+.life-links .art{max-width:51px;max-height:51px}
+.life-links .shortcut{gap:5px}
+.meal-filter{gap:3px;color:#786757;font-size:13px}
+.meal-filter .grow{border-radius:11px;min-height:36px}
+.meal-filter .active{background:#f7e9d9;color:#a44523;font-weight:650}
+.profile-head{background:linear-gradient(120deg,#fff0d0,#ffdfcf);padding:21px 17px}
+.portrait{width:62px;height:62px;border-radius:50%;border:3px solid #fff;background:#fff9ed}
+.portrait.large{height:95px;width:95px}
+.profile-edit{flex-direction:column;margin:15px auto}
+.prefs-list .line{min-height:53px}
+.prefs-list picker{display:block;position:relative}
+.prefs-list picker+picker{border-top:1px solid #f3eee8}
+.prefs-list .small{max-width:49%;text-align:right}
+.compact .life-title{font-size:16px}
+.compact .life-hero{padding:14px 12px;gap:9px}
+.compact .life-heart{width:32px;height:32px}
+.compact .hero-content .roll{min-height:36px;margin-top:1px}
+@media(max-width:348px){
+  .diet-select{font-size:12px;height:29px}
+  .hero-content .hero-title{font-size:18px}
+  .hero-content .hero-sub{font-size:11px}
+  .app.compact .short-list{padding:2px 10px 12px}
+  .short-list .link{font-size:13px}
+  .short-list .muted{font-size:12px}
+}
+.app .day-actions{margin:12px 0 4px}
+.day-actions~.empty{padding-top:4px}
+.calendar .cell:not(.small){height:38px}
+.compact .calendar .cell:not(.small){height:36px}
+.compact .calendar .cell-day{line-height:30px}
+.compact .life-links{margin:13px 0}
+@media(max-width:330px){
+  .compact .calendar{padding:3px 5px 6px}
+  .compact .calendar .cell:not(.small){height:33px}
+  .compact .calendar .cell-day{line-height:27px;width:27px}
+  .compact .life-links .art{height:39px;width:39px}
+  .compact .life-links .shortcut{gap:3px}
+  .compact .life-hero{margin:3px 0;padding:10px}
+  .compact .life-links{margin:10px 0}
+}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>日子里 · 本机预览</title>
+  <style>
+    html,body{margin:0;height:100%;overflow:hidden;background:#edf0e8}
+    body{color:#667365;font:13px/1.6 "Microsoft YaHei","PingFang SC",sans-serif}
+    .device{position:absolute;left:50%;top:calc(50% - 16px);width:400px;height:869.333px;
+      transform:translate(-50%,-50%) scale(var(--fit,1));border-radius:32px;overflow:hidden;
+      box-shadow:0 1px 4px #27372c18,0 10px 36px #27372c15,0 20px 68px #213d2a0d}
+    iframe{border:none;width:100%;height:100%;background:white;display:block}
+    .caption{position:absolute;bottom:12px;left:8px;right:8px;text-align:center;letter-spacing:.02em}
+  </style>
+</head>
+<body>
+  <script>
+    const device = /* DEVICE */
+    if (innerWidth <= 560 || new URLSearchParams(location.search).get('mobile') === '1') {
+      // Wait for the shell parser to finish before replacing the document.
+      // Otherwise its viewport and overflow rules would affect the preview.
+      document.addEventListener('DOMContentLoaded', () => {
+        document.open()
+        document.write(device)
+        document.close()
+      }, { once: true })
+    } else {
+      const host = document.createElement('section')
+      host.className = 'device'
+      const frame = document.createElement('iframe')
+      frame.title = '互动预览'
+      frame.srcdoc = device
+      const caption = document.createElement('div')
+      caption.className = 'caption'
+      caption.textContent = '本机预览　·　数据仅保存在当前浏览器'
+      const resize = () => host.style.setProperty('--fit', Math.min(1, (innerWidth - 24) / 400, (innerHeight - 72) / 869.333))
+      resize()
+      addEventListener('resize', resize)
+      host.append(frame)
+      document.body.append(host, caption)
+    }
+  </script>
+</body>
+</html>

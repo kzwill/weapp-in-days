@@ -1,0 +1,157 @@
+@import "./food.wxss";
+@import "./menu.wxss";
+@import "./tools.wxss";
+@import "./everyday.wxss";
+.app{width:100%;max-width:540px;margin:auto;padding-left:4.3vw;padding-right:4.3vw;overflow-wrap:break-word}
+.nav{position:fixed;z-index:50;top:0;left:0;right:0;background:#fcf9f4}
+.nav-inner{padding-left:4.3vw;margin:0 auto;max-width:540px}
+.nav-title{font-size:21px;font-weight:750;letter-spacing:.4px}
+.logo{width:30px;height:30px;margin-right:5px}
+.nav-date{font-size:12px;color:#837464;border-left:1px solid #e1d6c7;padding-left:11px;line-height:14px;margin-left:11px;white-space:pre}
+.lock{margin-left:10px;color:#85796c;font-size:12px;gap:3px;white-space:nowrap}
+.back{width:41px;height:44px;margin-left:-11px}
+.tabs{background:#fffdf9;border-top:1px solid #f0e9e1;position:fixed;left:0;right:0;bottom:0;z-index:48}
+.tab-inner{padding:0 5px;height:62px;max-width:540px;margin:auto}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:#807467;font-size:12px;font-weight:500;justify-content:center;height:100%}
+.tab.active{color:#df552e;font-weight:700}
+.tab-icon{width:25px;height:25px}
+.hero{position:relative;overflow:hidden;border-radius:23px;background:#ffedba;height:45.7vw;max-height:245px;margin-top:10px;box-shadow:0 4px 12px rgba(170,107,35,.06)}
+.cover,.banner{position:absolute;top:0;left:0;width:100%;height:100%}
+.hero-content{height:100%;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-left:5.4%}
+.hero-title{font-size:6.1vw;letter-spacing:-.8px;font-weight:800;color:#492c17;line-height:1.4}
+.hero-sub{font-size:3.25vw;color:#825833;line-height:1.6;margin-top:5px}
+.roll{border-radius:26px;min-height:42px;font-size:15px;gap:6px;padding:0 19px;box-shadow:0 5px 10px rgba(176,72,24,.14);background:#e95d32;margin-top:5vw}
+.dice{height:20px;width:20px}
+.shortcuts{margin:21px -8px 0}
+.shortcut{flex:1;display:flex;flex-direction:column;align-items:center;font-size:14px;color:#44372c;font-weight:550;gap:8px}
+.art{position:relative;width:14vw;height:14vw;max-width:65px;max-height:65px;border-radius:35%}
+.art-icon{width:72%;height:72%}
+.art.cloche{background:#ffebcb}
+.art.basket{background:#e6f0d9}
+.art.gift{background:#ffe3da}
+.art.plan{background:#e2edf7}
+.badge{position:absolute;top:-4px;right:-5px;background:#ec603b;color:white;font-size:11px;min-width:19px;text-align:center;line-height:19px;border-radius:15px;padding:0 4px}
+.shortcuts+.section{margin-top:19px}
+.section>.link{color:#877868;font-size:13px}
+.num{font-size:12px;margin-left:9px;color:#cb502b;background:#ffe9d8;line-height:22px;border-radius:20px;padding:0 10px}
+.ideas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.idea,.food-card{min-width:0}
+.photo-wrap{position:relative;padding-top:98%;border-radius:16px;background:#f6ead9;overflow:hidden}
+.quick-add{position:absolute;right:0;bottom:0;width:46px;max-width:47%;height:46px;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 7px 7px 0}
+.circle,.plus{background:#ec623b;border-radius:50%;flex:none;height:29px;width:29px}
+.circle{border:2px solid white;box-shadow:0 2px 4px #50230030}
+.food-title{font-size:14px;margin-top:9px;line-height:1.5}
+.food-info{gap:3px;margin-top:3px;font-size:12px}
+.first-date{background:#fff;border:1px solid #f2e8db;padding:17px 15px;gap:13px;border-radius:18px;box-shadow:0 4px 12px rgba(104,80,41,.03)}
+.first-date .small{margin-top:3px;font-size:13px}
+.date-stamp{width:46px;height:46px}
+.first-date .plus{background:#eca25c}
+.short-list{padding:4px 15px 15px}
+.short-list .inset{margin-top:6px;padding:0}
+.tiny-food,.thumb{height:46px;width:46px;border-radius:13px;background:#f8ebce}
+.thumb{height:63px;width:64px}
+.filters{border-bottom:1px solid #eee5db;gap:8px;margin-bottom:14px}
+.filter{line-height:44px;position:relative;text-align:center;flex:1;color:#827564}
+.chosen{color:#ce4925;font-weight:650}
+.chosen::after{content:'';position:absolute;width:23px;height:3px;bottom:0;left:50%;margin-left:-12px;background:#ed6237;border-radius:4px}
+.kitchen-actions{margin:14px 0;background:#fff0dd;border-radius:14px;color:#744632}
+.kitchen-actions .grow{gap:5px;font-size:14px;height:48px}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.food-card{overflow:hidden;padding-bottom:3px}
+.food-card .photo-wrap{padding-top:80%;border-radius:0}
+.food-card .food-title{font-size:16px;margin:10px 11px 0}
+.recipe-meta{padding:0 5px 0 11px;min-height:44px}
+.checked{background:#779755}
+.heart{position:absolute;right:0;top:0;width:46px;height:46px}
+.heart image{width:32px;height:32px;padding:6px;border-radius:50%;background:#fffefaed}
+.lead-photo{width:100%;height:58vw;max-height:330px;border-radius:21px;margin-top:10px;background:#f5ede2}
+.title-line{margin:17px 0}
+.step{gap:12px;align-items:flex-start;line-height:1.75;margin-bottom:17px}
+.index{width:24px;height:24px;line-height:24px;color:#be4927;text-align:center;background:#ffe8d9;border-radius:50%;font-size:13px;font-weight:bold}
+.upload{height:145px;margin-top:8px;border-radius:16px;overflow:hidden;position:relative;background:#f6ebda}
+.image-label{position:relative;padding:8px 15px;border-radius:30px;background:#fffaf2ed;gap:7px;color:#c34e29;font-size:14px}
+.lucky{text-align:center;padding-bottom:22px;overflow:hidden}
+.lucky-photo{width:100%;height:68vw;max-height:325px;margin-bottom:16px;background:#fff1d6}
+.lucky .heading{padding:0 10px}
+.qty{color:#8a7767;max-width:35%}
+.checker{width:23px;height:23px;flex:none;border-radius:50%;border:1.5px solid #cdbaa7}
+.bought .checker{border-color:#769549;background:#769549}
+.bought .grow{color:#8f877c;text-decoration:line-through}
+.sign{border-radius:14px;width:38px;height:38px;font-weight:bold;background:#ffeadc;color:#c3492d}
+.positive{background:#e6f2e1;color:#527342}
+.value{max-width:38%;word-break:break-all}
+.summary{background:#fff0d8;border:0;padding:6px 17px 19px}
+.summary .hit{margin-right:-10px}
+.amounts{align-items:flex-start;gap:14px}
+.balance{font-size:22px;font-weight:700;margin-top:4px;line-height:1.2;font-variant-numeric:tabular-nums}
+.calendar{padding:6px 10px 12px;margin:9px 0 12px}
+.calendar .link{padding:0 9px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cell{position:relative;text-align:center;line-height:32px;height:41px}
+.cell.small{height:34px}
+.cell-day{width:32px;border-radius:50%;margin:auto;font-weight:500}
+.now{color:#d04825;font-weight:bold;background:#fff0e2}
+.picked-date{background:#e9613a;color:white}
+.dot{width:5px;height:5px;border-radius:50%;margin:1px auto 0}
+.dot.love{background:#ef805a}
+.dot.task{background:#6e9956}
+.day-info{text-align:center;background:#fff2d9}
+.time-left{font-weight:700;font-size:25px;color:#c35027;margin:14px auto}
+.time-pick{min-height:42px;gap:6px;border-radius:12px;background:#f8f4ed;padding:0 12px}
+.code{letter-spacing:5px;color:#b74123;font-size:22px;font-weight:650}
+.invite-box{margin-top:12px;padding:14px 6px;background:#fff5e7;border-radius:14px;text-align:center}
+.status-next{margin-top:13px;padding-top:13px;border-top:1px solid #f3ece3}
+.small.link-ok{color:#416641}
+.compact .nav-title{font-size:19px}
+.compact .nav-date{font-size:11px;margin-left:7px;padding-left:7px}
+.compact .roll{min-height:39px;padding:0 14px;margin-top:13px;font-size:14px}
+.compact .art{width:49px;height:49px}
+.compact .shortcut{font-size:13px}
+.compact .idea .food-title{font-size:13px}
+.compact .ideas{gap:8px}
+.compact .kitchen-actions .grow{font-size:13px;gap:3px}
+.compact .recipe-meta .small{font-size:11px}
+.compact .food-card .food-title{font-size:14px}
+.compact .balance{font-size:18px}
+.compact .first-date{padding:14px 11px;gap:9px}
+.snug .shortcuts+.section,.snug .ideas+.section{margin:6px 0 2px;min-height:41px}
+.snug .first-date{padding-top:10px;padding-bottom:10px}
+.snug .ideas .photo-wrap{padding-top:88%}
+.snug .shortcuts{margin-top:15px}
+.snug .nav-date{margin-left:7px;padding-left:7px}
+@media (min-width:349px) and (max-width:394px){
+  .hero{margin-top:7px}
+  .shortcuts{margin-top:17px}
+  .shortcuts+.section,.ideas+.section{margin:11px 0 4px}
+  .first-date{padding-top:13px;padding-bottom:13px}
+}
+@media (max-width:348px){
+  .hero{margin-top:4px}
+  .shortcuts{margin-top:14px}
+  .shortcut{gap:5px}
+  .shortcuts+.section,.ideas+.section{margin:6px 0 2px;min-height:40px}
+  .section-title{font-size:17px}
+  .ideas .photo-wrap{padding-top:85%}
+  .idea .food-title{margin-top:6px}
+  .compact .first-date{padding:9px 11px}
+  .date-stamp{width:38px;height:38px}
+  .first-date .small{font-size:12px;margin-top:1px}
+}
+@media (max-width:310px){
+  .compact .art{width:44px;height:44px}
+  .compact .shortcuts{margin-top:10px}
+  .compact .shortcuts+.section,.compact .ideas+.section{margin:3px 0 0}
+  .compact .quick-add{padding-right:5px;padding-bottom:5px}
+  .compact .hero-sub{font-size:11px}
+  .compact .nav-date{padding-left:5px;margin-left:5px}
+  .compact .section{min-height:38px}
+  .compact .first-date{padding-top:6px;padding-bottom:6px}
+  .compact .roll{min-height:38px;margin-top:10px}
+}
+@media (min-width:500px){
+  .app{padding-left:22px;padding-right:22px}
+  .nav-inner{padding-left:22px}
+  .hero-title{font-size:29px}
+  .hero-sub{font-size:16px}
+  .roll{margin-top:25px}
+}

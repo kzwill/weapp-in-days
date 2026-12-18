@@ -1,0 +1,107 @@
+<block wx:if="{{route==='logs'}}">
+  <view class="logs-head row peach gap">
+    <image class="food-hero-icon" src="/assets/i/pot.svg"/>
+    <view class="grow">
+      <view class="food-heading">{{monthDishes?'本月做了 '+monthDishes+' 道菜':'今天做了什么？'}}</view>
+      <view class="small">{{monthDays?'本月下厨 '+monthDays+' 天':'做法、口味和照片都能记'}}</view>
+    </view>
+    <button class="primary small-btn" data-route="cook" bindtap="go">＋ 记做饭</button>
+  </view>
+  <view class="today-picks" wx:if="{{todayPicks.length}}">
+    <view class="label">从今日菜单记一笔</view>
+    <view class="row options">
+      <view class="pill" wx:for="{{todayPicks}}" wx:key="id" bindtap="go" data-route="cook" data-recipe="{{item.id}}">{{item.title}} ＋</view>
+    </view>
+  </view>
+  <view wx:if="{{logCount}}" class="search row search-row">
+    <image class="icon" src="/assets/i/search.svg"/>
+    <input value="{{logSearch}}" data-key="logSearch" bindinput="search" placeholder="搜菜名、评价或心得" confirm-type="search"/>
+  </view>
+  <view class="row between section" wx:if="{{logCount}}"><text class="section-title">下厨日记</text><text class="small">共 {{logMatches}} 条</text></view>
+  <view wx:for="{{logRows}}" wx:key="id" class="box log-record" data-route="cook" data-id="{{item.id}}" bindtap="go" hover-class="pressed">
+    <view class="row between log-date">
+      <text>{{item.date}} · {{item.meal}}</text>
+      <text>{{item.who}}</text>
+    </view>
+    <view class="row gap">
+      <image mode="aspectFill" class="thumb" src="{{item.photo}}"/>
+      <view class="grow">
+        <view class="strong">{{item.title}}<text wx:if="{{item.taste}}" class="taste-label">{{item.taste}}</text></view>
+        <view class="muted" wx:if="{{item.note}}">{{item.note}}</view>
+        <view class="small" wx:elif="{{!item.taste}}">点此补充做法心得</view>
+      </view>
+      <image class="sm" src="/assets/i/arrow.svg"/>
+    </view>
+    <view class="small used-note" wx:if="{{item.usage}}">已用 {{item.usage}}</view>
+    <view wx:if="{{item.recipeId}}" class="row between log-ops">
+      <view class="link" data-route="detail" data-id="{{item.recipeId}}" catchtap="go">查看食谱</view>
+      <view wx:if="{{!item.ordered}}" class="link strong" data-id="{{item.recipeId}}" catchtap="addOrder">再点一次 ＋</view>
+      <view wx:else class="link" data-route="menu" catchtap="go">已在今日菜单</view>
+    </view>
+  </view>
+  <view wx:if="{{logRows.length<logMatches}}" class="link center" bindtap="moreLogs">查看更多</view>
+  <view wx:if="{{!logRows.length}}" class="empty box">
+    <image class="big-art" src="/assets/i/pot.svg"/>
+    <view class="strong">{{logSearch?'没有找到匹配的记录':'记下第一道拿手菜'}}</view>
+    <view class="muted">{{logSearch?'试试换个关键词':'填个菜名就能保存，也可从食谱开始'}}</view>
+    <view wx:if="{{!logSearch}}" class="link center" data-route="cook" bindtap="go">记做饭<image class="sm" src="/assets/i/arrow.svg"/></view>
+  </view>
+</block>
+
+<block wx:if="{{route==='cook'}}">
+  <view class="label">做了什么菜</view>
+  <picker wx:if="{{!focus}}" class="recipe-choice" aria-label="关联食谱" bindchange="selectCookRecipe" range="{{recipeOptions}}" range-key="title" value="{{recipeIndex}}">
+    <view class="field row gap">
+      <image class="icon" src="/assets/i/cloche.svg"/>
+      <text class="grow ellipsis">{{form.recipeId?form.title:'从食谱里选（可选）'}}</text>
+      <image class="sm" src="/assets/i/down.svg"/>
+    </view>
+  </picker>
+  <input wx:if="{{!form.recipeId||focus}}" class="field" value="{{form.title}}" bindinput="field" data-k="title" maxlength="60" placeholder="也可以直接填菜名"/>
+  <view class="label">下厨日期</view>
+  <picker data-k="date" mode="date" value="{{form.date}}" end="{{today}}" bindchange="cookDate">
+    <view class="field row between">{{form.date===today?'今天 · ':''}}{{form.date}}<image class="icon" src="/assets/i/calendar.svg"/></view>
+  </picker>
+  <view class="row gap">
+    <view class="pill grow {{item===form.meal?'selected':''}}" wx:for="{{cookMeals}}" wx:key="*this" bindtap="field" data-k="meal" data-v="{{item}}">{{item}}</view>
+  </view>
+  <view class="label">谁做的</view>
+  <view class="row gap">
+    <view class="pill grow {{item.id===form.chef?'selected':''}}" wx:for="{{cooks}}" wx:key="id" bindtap="field" data-k="chef" data-v="{{item.id}}">{{item.label}}</view>
+  </view>
+  <view wx:if="{{form.picks.length || pickOptions.length>1}}" class="box pad cook-stock">
+    <view class="row between">
+      <view class="grow strong">从冰箱扣减</view>
+      <switch data-k="deduct" bindchange="field" checked="{{form.deduct}}" color="#71975c"/>
+    </view>
+    <block wx:if="{{form.deduct}}">
+      <view class="small">确认实际用量，移除没用到的食材。按到期日从近到远匹配。</view>
+      <view wx:for="{{form.picks}}" wx:key="stockId" class="line row">
+        <view class="grow">
+          <view class="strong">{{item.name}}</view><view class="small">{{item.prompt}}</view>
+        </view>
+        <input class="field no-margin receive-qty" type="digit" value="{{item.qty}}" maxlength="14" data-index="{{index}}" data-k="qty" bindinput="lineField" placeholder="用量"/>
+        <text wx:if="{{item.unit}}" class="unit-label">{{item.unit}}</text>
+        <view class="hit center" aria-label="不扣此项" data-id="{{item.stockId}}" bindtap="dropPick"><image class="icon" src="/assets/i/close.svg"/></view>
+      </view>
+      <picker wx:if="{{pickOptions.length>1}}" range="{{pickOptions}}" range-key="label" value="{{0}}" bindchange="appendPick" aria-label="选择食材">
+        <view class="link">＋ 从冰箱添加食材</view>
+      </picker>
+    </block>
+    <view wx:else class="small">仅记录做饭，不调整库存</view>
+  </view>
+  <view class="label">这次口味 <text class="small">选填</text></view>
+  <view class="row gap">
+    <view class="pill grow {{item===form.taste?'selected':''}}" wx:for="{{tastes}}" wx:key="*this" bindtap="field" data-k="taste" data-v="{{item===form.taste?'':item}}">{{item}}</view>
+  </view>
+  <view class="label">做法心得</view>
+  <textarea class="area short" maxlength="300" data-k="note" bindinput="field" placeholder="例如，少放一勺酱油，下次试试焖 5 分钟" value="{{form.note}}"/>
+  <view class="upload cook-photo center" bindtap="chooseImage">
+    <image wx:if="{{form.photo}}" mode="aspectFill" class="cover" src="{{form.photo}}"/>
+    <view class="image-label row"><image class="icon" src="/assets/i/camera.svg"/>{{form.photo?'更换成品照':'添加成品照（选填）'}}</view>
+  </view>
+  <view class="link right" wx:if="{{form.photo}}" bindtap="clearImage">移除照片</view>
+  <view class="hint">绑定后，做饭记录、照片和心得双方可见。</view>
+  <button class="primary submit" disabled="{{busy}}" bindtap="saveFood">保存做饭记录</button>
+  <button wx:if="{{focus}}" class="danger" disabled="{{busy}}" bindtap="discard">删除这条做饭记录</button>
+</block>

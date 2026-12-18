@@ -1,0 +1,75 @@
+<view class="hero">
+  <image class="banner" mode="aspectFill" src="/assets/home.jpg"/>
+  <view class="hero-content">
+    <view class="hero-title">今天吃什么？</view>
+    <view class="hero-sub">{{total?(matched?'冰箱食材可搭配 '+matched+' 道菜':'从 '+ideaCount+' 道菜里挑一挑'):'一起写第一道菜'}}</view>
+    <picker wx:if="{{total}}" range="{{dietLabels}}" value="{{diet==='减脂餐'?2:diet?1:0}}" bindchange="chooseDiet">
+      <view class="row diet-select">{{diet==='家常菜'?'日常饮食':diet||'全部菜品'}}<image class="sm" src="/assets/i/down.svg"/></view>
+    </picker>
+    <button class="primary roll" data-route="{{total?'draw':'recipe'}}" bindtap="go" hover-class="pressed">
+      <image class="dice" src="/assets/i/dice.svg"/>{{total?'随机选餐':'写食谱'}}
+    </button>
+  </view>
+</view>
+<view class="row shortcuts">
+  <view wx:for="{{shortcuts}}" wx:key="label" class="shortcut" hover-class="pressed" bindtap="go" data-route="{{item.route}}">
+    <view class="art {{item.icon}} center">
+      <image class="art-icon" src="/assets/i/{{item.icon}}.svg"/>
+      <text class="badge" wx:if="{{(item.route==='menu' && menuCount) || (item.route==='shopping' && buyCount)}}">{{item.route==='menu'?menuCount:buyCount}}</text>
+    </view>
+    <text>{{item.label}}</text>
+  </view>
+</view>
+
+<view class="section row between">
+  <view class="row"><text class="section-title">{{menuCount?'今日菜单':'今日推荐'}}</text><text wx:if="{{menuCount}}" class="num">{{menuCount}} 道</text></view>
+  <view wx:if="{{menuCount}}" class="link row" data-route="menu" bindtap="go">查看菜单<image class="sm" src="/assets/i/arrow.svg"/></view>
+  <view wx:elif="{{ideaCount>3}}" class="link row" bindtap="cycle"><image class="sm" src="/assets/i/refresh.svg"/>换一批</view>
+</view>
+<view wx:if="{{menuCount}}" class="box short-list">
+  <view class="line row" wx:for="{{menu}}" wx:key="id" data-id="{{item.recipeId}}" data-route="detail" bindtap="go">
+    <image class="tiny-food" mode="aspectFill" src="{{item.dish.photo}}"/>
+    <text class="grow ellipsis strong">{{item.dish.title || item.title}}</text>
+    <text class="muted ellipsis limit">{{item.who}}</text>
+    <view wx:if="{{item.dish}}" class="link" catchtap="go" data-route="cook" data-id="{{item.cooked}}" data-recipe="{{item.recipeId}}">{{item.cooked?'看记录':'记做饭'}}</view>
+  </view>
+  <view class="row gap inset">
+    <button class="soft grow" data-route="kitchen" bindtap="tab">继续点菜</button>
+    <button class="primary grow" bindtap="makeList">生成购物清单</button>
+  </view>
+</view>
+<block wx:elif="{{ideas.length}}"><include src="./ideas.wxml"/></block>
+<view wx:else class="box pad" data-route="recipe" bindtap="go">还没有{{diet}}食谱，写下第一道菜吧</view>
+<block wx:if="{{todos.length || buyCount || soon || overdue || warning}}">
+  <view class="section"><text class="section-title">今日待办</text></view>
+  <view class="box inset">
+    <view class="line row" wx:for="{{todos}}" wx:key="id" data-route="day" data-id="{{item.id}}" bindtap="go">
+      <image class="medium" src="/assets/i/{{item.personal?'plan':'date'}}.svg"/>
+      <view class="grow"><view class="strong">{{item.title}}</view><view class="small">{{item.personal?'私人日程':'纪念日'}}</view></view>
+      <text class="accent">{{item.time}}</text>
+    </view>
+    <view wx:if="{{buyCount}}" class="line row" bindtap="go" data-route="shopping"><image class="medium" src="/assets/i/basket.svg"/><text class="grow">还有 {{buyCount}} 项待买</text><image class="sm" src="/assets/i/arrow.svg"/></view>
+    <view wx:if="{{soon||overdue||warning}}" class="line row" bindtap="go" data-route="fridge"><image class="medium" src="/assets/i/fridge.svg"/><text class="grow">冰箱 · {{stockSummary}}{{soon && (overdue||warning)?'，'+soon+' 批快到期':''}}</text><image class="sm" src="/assets/i/arrow.svg"/></view>
+  </view>
+</block>
+<block wx:if="{{upcoming.length || (!todos.length && !buyCount && !soon && !overdue && !warning)}}">
+<view class="section row between">
+  <text class="section-title">近期提醒</text><text wx:if="{{upcoming.length}}" class="small grow">　未来 7 天</text>
+  <view class="link row" bindtap="tab" data-route="calendar">全部日程<image class="sm" src="/assets/i/arrow.svg"/></view>
+</view>
+<view wx:if="{{upcoming.length}}" class="box inset">
+  <view wx:for="{{upcoming}}" wx:key="id" class="line row" bindtap="go" data-route="day" data-id="{{item.id}}">
+    <image class="medium" src="/assets/i/{{item.personal?'plan':'date'}}.svg"/>
+    <view class="grow"><view class="ellipsis strong">{{item.title}}</view><view class="small">{{item.next}} · {{item.personal?'私人':'纪念日'}}</view></view>
+    <text class="accent">{{item.when}}</text>
+  </view>
+</view>
+<view wx:else class="first-date row" data-route="{{loveDays?'calendar':'date'}}" data-kind="anniv" bindtap="openDates" hover-class="pressed">
+  <image class="date-stamp" src="/assets/i/date.svg"/>
+  <view class="grow">
+    <view class="strong">{{loveDays?'我们在一起 '+loveDays+' 天了':'记下一个纪念日'}}</view>
+    <view class="small">{{loveDays?'查看生活日历':'从相遇的那天开始'}}</view>
+  </view>
+  <view class="plus center"><image class="small-icon" src="/assets/i/{{loveDays?'arrow':'plus'}}.svg"/></view>
+</view>
+</block>

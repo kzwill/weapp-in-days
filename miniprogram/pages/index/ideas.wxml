@@ -1,0 +1,12 @@
+<view class="ideas">
+  <view wx:for="{{ideas}}" wx:key="id" class="idea" data-route="detail" data-id="{{item.id}}" bindtap="go">
+    <view class="photo-wrap">
+      <image class="cover" mode="aspectFill" src="{{item.photo}}"/>
+      <view class="quick-add" aria-label="点菜" catchtap="addOrder" data-id="{{item.id}}">
+        <view class="circle center"><image class="small-icon" src="/assets/i/plus.svg"/></view>
+      </view>
+    </view>
+    <view class="food-title ellipsis">{{item.title}}</view>
+    <view class="row small food-info"><image wx:if="{{item.minutes}}" class="xs" src="/assets/i/clock.svg"/>{{item.minutes?item.minutes+' 分钟':item.type}}</view>
+  </view>
+</view>

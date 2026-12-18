@@ -1,0 +1,185 @@
+<block wx:if="{{route==='kitchen'}}">
+  <view class="food-tools row gap">
+    <view class="food-door mint grow row" bindtap="go" data-route="fridge" hover-class="pressed">
+      <image class="door-icon" src="/assets/i/fridge.svg"/>
+      <view class="grow"><view class="strong">冰箱管理</view><text class="small ellipsis {{warning||overdue||soon?'accent':''}}">{{stockSummary}}</text></view>
+    </view>
+    <view class="food-door peach grow row" bindtap="go" data-route="logs" hover-class="pressed">
+      <image class="door-icon" src="/assets/i/pot.svg"/>
+      <view class="grow"><view class="strong">做饭记录</view><text class="small ellipsis">{{logSummary}}</text></view>
+    </view>
+  </view>
+  <view class="row gap search-row">
+    <view class="search row grow"><image class="icon" src="/assets/i/search.svg"/><input value="{{search}}" data-key="search" bindinput="search" placeholder="搜菜名或食材" confirm-type="search"/></view>
+    <button class="primary small-btn" bindtap="go" data-route="recipe"><image class="sm" src="/assets/i/plus.svg"/>写食谱</button>
+  </view>
+  <view class="row between filters">
+    <view wx:for="{{filters}}" wx:key="*this" class="filter {{item===filter?'chosen':''}}" data-key="filter" data-value="{{item}}" bindtap="option">{{item==='家常菜'?'日常饮食':item || '全部'}}</view>
+  </view>
+  <view class="row meal-filter">
+    <view wx:for="{{drawMeals}}" wx:key="*this" class="center grow {{meal===item?'active':''}}" data-key="meal" data-value="{{item}}" bindtap="option">{{item||'全餐次'}}</view>
+  </view>
+  <view class="row kitchen-actions">
+    <view class="grow center" data-route="draw" bindtap="go"><image class="icon" src="/assets/i/refresh.svg"/>随机选餐</view>
+    <view class="grow center" data-route="menu" bindtap="go"><image class="icon" src="/assets/i/cloche.svg"/>已点 {{menuCount}}</view>
+    <view class="grow center" data-route="shopping" bindtap="go"><image class="icon" src="/assets/i/basket.svg"/>待买 {{buyCount}}</view>
+  </view>
+  <view class="gallery">
+    <view class="food-card box" wx:for="{{recipes}}" wx:key="id" bindtap="go" data-route="detail" data-id="{{item.id}}">
+      <view class="photo-wrap"><image mode="aspectFill" class="cover" src="{{item.photo}}"/>
+        <view class="heart center" catchtap="favorite" aria-label="收藏" data-id="{{item.id}}"><image class="icon" src="/assets/i/heart{{item.favorite?'on':''}}.svg"/></view>
+      </view>
+      <view class="food-title ellipsis">{{item.title}}</view>
+      <view class="row between recipe-meta">
+        <view class="small grow">{{item.type}}{{item.minutes?(layout.compact?'·':' · ')+item.minutes+(layout.compact?'分':'分钟'):''}}</view>
+        <view class="hit center" catchtap="{{item.ordered?'go':'addOrder'}}" data-route="menu" data-id="{{item.id}}" aria-label="点菜">
+          <view class="plus center {{item.ordered?'checked':''}}"><image class="small-icon" src="/assets/i/{{item.ordered?'check':'plus'}}.svg"/></view>
+        </view>
+      </view>
+    </view>
+  </view>
+  <view wx:if="{{!recipes.length}}" class="empty">{{search?'没有找到匹配的菜，换个关键词试试':filter==='收藏'?'点菜品右上角的心形，就能收藏':'还没有这类食谱'}}</view>
+</block>
+
+<block wx:if="{{route==='detail'}}">
+  <block wx:if="{{dish}}">
+    <image mode="aspectFill" class="lead-photo" src="{{dish.photo}}"/>
+    <view class="row between title-line">
+      <view class="grow">
+        <view class="heading">{{dish.title}}</view>
+        <view class="muted">{{dish.type}} · {{dish.meal}}{{dish.minutes?' · '+dish.minutes+' 分钟':''}}</view>
+      </view>
+      <view class="hit center" data-id="{{dish.id}}" bindtap="favorite"><image class="lg" src="/assets/i/heart{{dish.favorite?'on':''}}.svg"/></view>
+    </view>
+    <view class="row gap">
+      <button class="soft grow" data-route="recipe" data-id="{{dish.id}}" bindtap="go">编辑食谱</button>
+      <button wx:if="{{dish.ordered}}" class="primary grow" data-route="menu" bindtap="go">查看今日菜单</button>
+      <button wx:else class="primary grow" data-id="{{dish.id}}" bindtap="addOrder">加入今日菜单</button>
+    </view>
+    <view class="cook-entry row" data-route="cook" data-recipe="{{dish.id}}" bindtap="go" hover-class="pressed">
+      <image class="medium" src="/assets/i/pot.svg"/>
+      <view class="grow">
+        <view class="strong">{{lastCook?'做过 '+cookTimes+' 次':'做完这道菜了？'}}</view>
+        <view class="small ellipsis">{{lastCook?'上次 '+lastCook.date+' · '+lastCook.who:'记下这次做法和食材用量'}}</view>
+      </view>
+      <text class="accent strong">记做饭</text><image class="sm" src="/assets/i/arrow.svg"/>
+    </view>
+    <view class="body-note last-tip" wx:if="{{lastCook && (lastCook.note||lastCook.taste)}}">上次心得 · {{lastCook.taste}} {{lastCook.note}}</view>
+    <view class="section row between"><text class="section-title">准备食材</text><view class="link" bindtap="go" data-route="fridge">查看冰箱<image class="sm" src="/assets/i/arrow.svg"/></view></view>
+    <view wx:if="{{stockCheck}}" class="match-tip {{stockCheck.ready?'mint':''}}">{{stockCheck.ready?'按食谱用量，冰箱里的食材已备齐':'还需 '+stockCheck.missing}}</view>
+    <view class="box inset">
+      <view class="line row between" wx:for="{{dish.ingredients}}" wx:key="index"><text>{{item.name}}</text><text class="muted">{{item.qty?item.qty+item.unit:'适量'}}</text></view>
+      <view wx:if="{{!dish.ingredients.length}}" class="empty">暂未填写食材</view>
+    </view>
+    <view class="section"><text class="section-title">烹饪步骤</text></view>
+    <view wx:for="{{dish.lines}}" wx:key="index" class="step row"><text class="index">{{index+1}}</text><text class="grow">{{item}}</text></view>
+    <view wx:if="{{!dish.lines.length}}" class="muted">暂未填写做法</view>
+    <button class="danger" bindtap="discard">删除食谱</button>
+  </block>
+  <view wx:else class="empty">这道菜已移到回收站</view>
+</block>
+
+<block wx:if="{{route==='recipe'}}">
+  <view class="upload center" bindtap="chooseImage">
+    <image wx:if="{{form.photo}}" mode="aspectFill" class="cover" src="{{form.photo}}"/>
+    <view class="image-label row"><image class="icon" src="/assets/i/camera.svg"/>{{form.photo?'更换照片':'添加菜品照片'}}</view>
+  </view>
+  <view class="link right" wx:if="{{form.photo}}" bindtap="clearImage">移除照片</view>
+  <view class="label">菜名</view>
+  <input class="field" placeholder="例如，土豆炖牛腩" maxlength="40" value="{{form.title}}" data-k="title" bindinput="field"/>
+  <view class="row gap">
+    <view wx:for="{{types}}" wx:key="*this" class="pill grow {{item===form.type?'selected':''}}" data-k="type" data-v="{{item}}" bindtap="field">{{item}}</view>
+  </view>
+  <view class="label">适合餐次</view>
+  <view class="row options">
+    <view wx:for="{{meals}}" wx:key="*this" class="pill {{item===form.meal?'selected':''}}" data-k="meal" data-v="{{item}}" bindtap="field">{{item}}</view>
+  </view>
+  <view class="label">用时（分钟）</view>
+  <input class="field" type="number" maxlength="3" value="{{form.minutes}}" placeholder="选填" data-k="minutes" bindinput="field"/>
+  <view class="label">食材与用量</view>
+  <view class="hint">一种食材写一行，如“番茄 2个”，相同单位会自动合并。</view>
+  <textarea class="area" maxlength="1500" placeholder="输入食材，换行继续" value="{{form.ingredients}}" data-k="ingredients" bindinput="field"/>
+  <view class="label">烹饪步骤</view>
+  <textarea class="area" maxlength="3000" value="{{form.steps}}" placeholder="每行一个步骤，自动编号" data-k="steps" bindinput="field"/>
+  <button class="primary submit" disabled="{{busy}}" bindtap="save">保存食谱</button>
+</block>
+
+<block wx:if="{{route==='draw'}}">
+  <view class="row options">
+    <view wx:for="{{drawTypes}}" wx:key="*this" class="pill grow {{drawType===item?'selected':''}}" data-key="drawType" data-value="{{item}}" bindtap="option">{{item||'全部菜品'}}</view>
+  </view>
+  <view class="row options">
+    <view wx:for="{{drawMeals}}" wx:key="*this" class="pill grow {{drawMeal===item?'selected':''}}" data-key="drawMeal" data-value="{{item}}" bindtap="option">{{item||'不限餐次'}}</view>
+  </view>
+  <view class="row toggle">
+    <view data-value="{{1}}" data-key="drawCount" bindtap="option" class="grow {{drawCount===1?'picked':''}}">一道菜</view>
+    <view data-value="{{3}}" data-key="drawCount" bindtap="option" class="grow {{drawCount===3?'picked':''}}">一桌菜</view>
+  </view>
+  <view class="hint center" wx:if="{{!choices.length}}">没有符合条件的菜，试试其他餐次</view>
+  <block wx:else>
+    <view wx:if="{{drawCount===1}}" class="lucky box">
+      <view data-route="detail" data-id="{{choices[0].id}}" bindtap="go">
+        <image class="lucky-photo" mode="aspectFill" src="{{choices[0].photo}}"/>
+        <view class="heading">{{choices[0].title}}</view>
+        <view class="muted">{{choices[0].type}}{{choices[0].minutes?' · '+choices[0].minutes+' 分钟':''}} · 查看做法</view>
+      </view>
+    </view>
+    <view wx:else class="box inset">
+      <view wx:for="{{choices}}" wx:key="id" class="line row" data-route="detail" data-id="{{item.id}}" bindtap="go">
+        <image mode="aspectFill" class="thumb" src="{{item.photo}}"/>
+        <text class="grow strong">{{item.title}}</text>
+        <view class="link" catchtap="roll" data-index="{{index}}">换一道</view>
+      </view>
+    </view>
+    <view class="hint center" wx:if="{{eligible.length<=drawCount}}">已显示全部符合条件的菜</view>
+    <view class="row gap submit">
+      <button wx:if="{{eligible.length>drawCount}}" class="soft grow" bindtap="roll">{{drawCount===1?'换一道':'全部重选'}}</button>
+      <button class="primary grow" bindtap="addOrder">就吃这个</button>
+    </view>
+  </block>
+</block>
+
+<block wx:if="{{route==='menu'}}">
+  <view class="section row between"><text class="section-title">{{dateLabel}}</text><view class="link" data-route="shopping" bindtap="go">购物清单 ({{buyCount}})</view></view>
+  <view wx:if="{{menu.length}}" class="box inset">
+    <view class="line row" wx:for="{{menu}}" wx:key="id" bindtap="go" data-route="detail" data-id="{{item.recipeId}}">
+      <image mode="aspectFill" class="thumb" src="{{item.dish.photo}}"/>
+      <view class="grow"><view class="strong">{{item.dish.title||item.title}}</view><view class="small">{{item.who}}{{item.cooked?' · 已记录':''}}</view></view>
+      <view wx:if="{{item.dish}}" class="link menu-log" catchtap="go" data-route="cook" data-id="{{item.cooked}}" data-recipe="{{item.recipeId}}">{{item.cooked?'看记录':'记做饭'}}</view>
+      <view class="link menu-undo" catchtap="undoOrder" data-id="{{item.id}}">撤回</view>
+    </view>
+  </view>
+  <view wx:else class="empty box"><image class="big-art" src="/assets/i/cloche.svg"/><view class="strong">今天想吃什么？</view><view class="muted">从下面挑一道，或者去厨房点菜</view></view>
+  <view wx:if="{{menuCount && !paired}}" class="hint">当前是自己的菜单，绑定后两个人可以一起点菜。</view>
+  <view class="row gap submit">
+    <button class="soft grow" data-route="kitchen" bindtap="tab">去厨房点菜</button>
+    <button wx:if="{{menuCount}}" class="primary grow" bindtap="makeList">生成购物清单</button>
+    <button wx:else class="primary grow" data-route="draw" bindtap="go">帮我选</button>
+  </view>
+  <block wx:if="{{ideas.length}}"><view class="section"><text class="section-title">再看看这些</text></view><include src="./ideas.wxml"/></block>
+</block>
+
+<block wx:if="{{route==='shopping'}}">
+  <view class="row gap search-row">
+    <input class="field grow no-margin" data-key="shopInput" placeholder="例如，鸡蛋 2个" maxlength="45" value="{{shopInput}}" bindinput="search" bindconfirm="addBuy" confirm-type="done"/>
+    <button class="primary small-btn" bindtap="addBuy">添加</button>
+  </view>
+  <view class="section row between"><text class="section-title">待买 {{buyCount}} 项</text><view wx:if="{{doneCount}}" class="link" data-mode="delete" bindtap="shopping">清空已买 ({{doneCount}})</view></view>
+  <view wx:if="{{pendingFood}}" class="to-fridge row mint" data-route="intake" bindtap="go" hover-class="pressed">
+    <image class="medium" src="/assets/i/fridge.svg"/>
+    <view class="grow strong">{{pendingFood}} 项已买，可放入冰箱</view>
+    <view class="stock-link">已买入库</view>
+  </view>
+  <view wx:elif="{{doneCount}}" class="link" data-route="fridge" bindtap="go">已买食材已入库，查看冰箱</view>
+  <view class="box inset">
+    <view wx:for="{{buys}}" wx:key="id" class="line row {{item.done?'bought':''}}" data-id="{{item.id}}" bindtap="shopping">
+      <view class="checker center"><image wx:if="{{item.done}}" class="sm" src="/assets/i/check.svg"/></view>
+      <view class="grow"><view>{{item.name}}</view><view wx:if="{{item.stockHint}}" class="small stock-hint">{{item.stockHint}}</view></view>
+      <text class="qty">{{item.qty?item.qty+item.unit:''}}</text>
+      <view class="hit center" catchtap="shopping" data-mode="delete" data-id="{{item.id}}" aria-label="删除"><image class="icon" src="/assets/i/close.svg"/></view>
+    </view>
+    <view class="empty" wx:if="{{!buys.length}}"><image class="big-art" src="/assets/i/basket.svg"/><view>购物清单还是空的</view></view>
+  </view>
+  <button class="soft submit" data-route="menu" bindtap="go">从今日菜单生成</button>
+  <view class="hint">同名同单位的食材合并显示。重新生成时，用量增加的食材会按新总量回到待买，手动添加的项目会保留。</view>
+</block>

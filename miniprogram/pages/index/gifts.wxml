@@ -1,0 +1,71 @@
+<block wx:if="{{route==='gifts'}}">
+  <view class="row gap search-row">
+    <view class="search grow row"><image class="icon" src="/assets/i/search.svg"/><input placeholder="搜姓名或关系" bindinput="search" data-key="person" value="{{person}}" maxlength="40"/></view>
+    <button class="primary small-btn" data-route="gift" bindtap="go">记一笔</button>
+  </view>
+  <view class="row gap">
+    <picker class="grow" range="{{years}}" value="{{yearIndex}}" data-k="year" bindchange="giftFilter">
+      <view class="row between picker">{{year||'全部年份'}}<image class="sm" src="/assets/i/down.svg"/></view>
+    </picker>
+    <picker class="grow" range="{{reasons}}" value="{{reasonIndex}}" data-k="reason" bindchange="giftFilter">
+      <view class="row between picker"><text class="ellipsis">{{reason||'全部事由'}}</text><image class="sm" src="/assets/i/down.svg"/></view>
+    </picker>
+  </view>
+  <view class="summary box">
+    <view class="row between">
+      <text class="strong">当前筛选 · {{gifts.length}} 笔</text>
+      <view class="hit center" bindtap="mask" aria-label="切换金额可见"><image class="icon" src="/assets/i/{{masked?'hide':'eye'}}.svg"/></view>
+    </view>
+    <view class="row amounts">
+      <view class="grow"><view class="muted">收到（元）</view><view class="balance income">{{summary[0]}}</view></view>
+      <view class="grow"><view class="muted">送出（元）</view><view class="balance accent">{{summary[1]}}</view></view>
+    </view>
+  </view>
+  <view class="section row between">
+    <text class="section-title">往来明细</text>
+    <view wx:if="{{gifts.length}}" class="link row" bindtap="download" data-type="gift"><image class="sm" src="/assets/i/save.svg"/>导出 CSV</view>
+  </view>
+  <view class="box inset">
+    <view wx:for="{{gifts}}" wx:key="id" class="row line" data-route="gift" data-id="{{item.id}}" bindtap="go">
+      <view class="sign center {{item.direction==='in'?'positive':''}}">{{item.direction==='in'?'收':'送'}}</view>
+      <view class="grow">
+        <view class="strong">{{item.person}}</view>
+        <view class="small">{{item.date}} · {{item.reason}}</view>
+      </view>
+      <view class="right value">
+        <view class="strong {{item.direction==='in'?'income':'accent'}}">{{item.amount?'¥'+item.amount:''}}</view>
+        <view class="small" wx:if="{{item.item}}">{{item.item}}</view>
+      </view>
+    </view>
+    <view wx:if="{{!gifts.length}}" class="empty">
+      <image class="big-art" src="/assets/i/gift.svg"/>
+      <view class="strong">{{person||year||reason?'没有匹配的记录':'还没有人情往来'}}</view>
+      <view class="muted">礼金和礼物仅保存在自己的设备上</view>
+    </view>
+  </view>
+  <view wx:if="{{gifts.length}}" class="hint">点记录可编辑。导出包含本次筛选的完整金额和备注，请妥善保存。</view>
+</block>
+
+<block wx:if="{{route==='gift'}}">
+  <view class="toggle row">
+    <view class="grow {{form.direction==='out'?'picked':''}}" data-k="direction" data-v="out" bindtap="field">我送出</view>
+    <view class="grow {{form.direction==='in'?'picked':''}}" data-k="direction" data-v="in" bindtap="field">我收到</view>
+  </view>
+  <view class="row gap">
+    <view class="grow"><view class="label">姓名</view><input class="field" maxlength="30" value="{{form.person}}" placeholder="对方姓名" data-k="person" bindinput="field"/></view>
+    <view class="grow"><view class="label">关系</view><input class="field" value="{{form.relation}}" maxlength="24" placeholder="如同事，选填" data-k="relation" bindinput="field"/></view>
+  </view>
+  <view class="label">事由</view>
+  <input class="field" value="{{form.reason}}" placeholder="结婚、满月、乔迁等" maxlength="60" data-k="reason" bindinput="field"/>
+  <view class="label">往来日期</view>
+  <picker mode="date" value="{{form.date}}" data-k="date" start="1901-02-19" end="2100-12-31" bindchange="field">
+    <view class="field row between">{{form.date}}<image class="icon" src="/assets/i/calendar.svg"/></view>
+  </picker>
+  <view class="label">礼金或礼品</view>
+  <input class="field" type="digit" value="{{form.amount}}" placeholder="金额（元）" data-k="amount" maxlength="12" bindinput="field"/>
+  <input class="field" value="{{form.item}}" placeholder="礼品名称，可单独记录" maxlength="60" data-k="item" bindinput="field"/>
+  <view class="label">备注</view>
+  <textarea class="area short" placeholder="只有自己能看到" value="{{form.note}}" data-k="note" maxlength="300" bindinput="field"/>
+  <button class="primary submit" bindtap="save">保存往来</button>
+  <button wx:if="{{focus}}" class="danger" bindtap="discard">删除这笔往来</button>
+</block>

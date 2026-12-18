@@ -1,0 +1,97 @@
+.food-tools{margin:10px 0 14px}
+.mint{background:#e8f2e3;color:#33563a}
+.peach,.cook-entry{background:#ffeddf;color:#743d29}
+.food-door{gap:8px;min-width:0;min-height:76px;padding:11px 8px;border-radius:18px}
+.food-door .strong{font-size:16px;margin-bottom:2px}
+.door-icon{width:44px;height:48px}
+.food-door .small,.logs-head .small{color:#85624e}
+.food-door.mint .small{color:#546f50}
+.food-door.mint .accent{color:#ae461e}
+.fridge-head,.logs-head{border-radius:21px;padding:17px;margin:10px 0 16px}
+.food-hero-icon{width:55px;height:58px}
+.food-heading{font-weight:700;font-size:20px;line-height:1.3;margin-bottom:5px}
+.fridge-desc{font-size:13px;color:#4e6d49;line-height:1.65}
+.shelf-buttons{margin-top:16px}
+.stock-link,.shelf-outline{color:#fff;background:#517d54;border-radius:14px;font-size:14px;font-weight:600;padding:0 8px}
+.shelf-outline{color:#416641;background:#fffefb}
+.fridge-head .grow,.logs-head .grow{min-width:0}
+.to-fridge,.cook-entry,.intake-entry{margin-top:12px;border-radius:16px;padding:9px 12px;gap:8px;font-size:14px}
+.to-fridge{margin:0 0 11px;min-height:60px}
+.to-fridge .stock-link{padding:9px 10px}
+.zone-control{font-size:14px;gap:6px;color:#765c48}
+.stock-tabs{gap:0}
+.stock-tabs .filter{font-size:14px}
+.batch{min-height:72px;gap:11px;padding:12px 0}
+.batch+.batch,.log-ops{border-top:1px solid #f3ece3}
+.batch-bar{height:31px;width:4px;background:#96b47f;border-radius:3px;flex:none}
+.batch-bar.gold{background:#edac49}
+.batch-bar.red{background:#d87861}
+.batch-qty{font-size:14px;font-weight:500;margin-left:10px;color:#806955}
+.compact-action{display:flex;align-items:center;justify-content:center;min-height:41px;min-width:56px;font-size:14px;font-weight:550;color:#446b43;background:#ecf4e8;border-radius:13px;flex:none}
+.bad{color:#b54128}
+.compact-action.bad{background:#fff0eb}
+.stock-hint{color:#456840}
+.link.menu-log{padding:0 9px;min-height:40px;border-radius:12px;background:#ffeddf;font-weight:550}
+.link.menu-undo{justify-content:center;min-width:42px;color:#846f5d}
+.compact .link.menu-log{padding:0 6px;font-size:13px}
+.compact .link.menu-undo{font-size:13px;min-width:37px}
+.unit-row{flex-wrap:wrap;gap:4px}
+.unit-short{flex:1;min-width:36px;text-align:center;font-size:13px;line-height:38px;color:#736150;background:white;border-radius:11px}
+.unit-short.accent{color:#ba4827;background:#ffeadc}
+.top-space,.receive-row,.log-record,.cook-stock,.recipe-match{margin-top:14px}
+.receive-row{padding:14px 14px 3px}
+.receive-row .tap-line{min-height:46px}
+.receive-qty,.receive-unit{width:78px;height:42px;text-align:center;padding:0 5px;font-size:15px;flex:none;background:#fffcfa}
+.receive-unit{width:58px}
+.unit-label{font-size:14px;max-width:18%;word-break:break-all}
+.recipe-match,.log-record{padding:15px}
+.match-note,.used-note{word-break:break-all;font-size:13px;line-height:1.6;color:#866849;margin-top:11px}
+.match-note.ready{color:#39723c;font-weight:600}
+.cook-entry{padding:14px 13px}
+.last-tip{padding:5px}
+.match-tip{padding:11px 14px;background:#fff1de;color:#92522b;border-radius:12px;margin-bottom:9px;font-size:14px}
+.match-tip.mint{background:#e6f2df;color:#446a3f}
+.logs-head .food-heading{font-size:17px}
+.logs-head .food-hero-icon{width:43px;height:52px}
+.logs-head .small-btn{padding:0 12px;font-size:14px}
+.logs-head+.search{margin-top:14px}
+.cook-photo{height:132px;margin-top:3px}
+.cook-stock{padding:14px}
+.cook-stock .small{margin-top:4px}
+.log-date{font-size:13px;margin-bottom:13px;color:#806957;gap:8px}
+.log-record .thumb{height:74px;width:74px}
+.log-record .muted{white-space:pre-wrap;word-break:break-all;margin-top:4px;max-height:65px;overflow:hidden}
+.taste-label{display:inline-block;font-weight:500;vertical-align:middle;background:#fff0dc;color:#a55530;padding:1px 7px;font-size:12px;border-radius:8px;margin-left:6px}
+.log-ops{margin:10px 0 -9px}
+.today-picks .options{margin:0 0 16px}
+.today-picks .pill{max-width:100%;word-break:break-all}
+.compact .food-door{min-height:65px;border-radius:15px;padding:9px 6px;gap:5px}
+.compact .food-door .strong{font-size:15px}
+.compact .door-icon{width:35px;height:39px}
+.compact .stock-tabs .filter{font-size:13px}
+.compact .batch{gap:8px}
+.compact .zone-control{padding:0 9px;font-size:13px}
+.compact .receive-row{padding:10px 10px 2px}
+.compact .receive-qty{width:61px}
+.compact .receive-unit{width:49px}
+.compact .intake-entry,.compact .to-fridge,.compact .cook-entry{padding:9px;gap:5px}
+.compact .logs-head,.compact .fridge-head{padding:13px}
+.compact .logs-head .food-heading{font-size:15px}
+.compact .logs-head .food-hero-icon{width:34px}
+.compact .cook-stock .hit{width:34px}
+.compact .log-record .thumb{height:62px;width:62px}
+@media (max-width:334px){
+  .compact .line[data-route="detail"] .thumb{width:42px;height:45px}
+  .compact .food-door .small{font-size:11px}
+  .compact .door-icon{width:31px}
+  .compact .food-heading{font-size:17px}
+  .compact .fridge-desc,.compact .intake-entry,.compact .to-fridge,.compact .receive-row .link{font-size:12px}
+  .compact .food-hero-icon{width:42px;height:48px}
+  .compact .logs-head .food-hero-icon{display:none}
+  .compact .unit-short{min-width:22%}
+  .compact .logs-head .food-heading{font-size:16px}
+  .compact .cook-stock,.compact .box.log-record{padding:11px}
+  .compact .cook-stock .line{gap:6px}
+  .compact .cook-stock .hit{margin-right:-5px}
+  .compact .food-tools,.compact .kitchen-actions{margin-top:8px;margin-bottom:10px}
+}
